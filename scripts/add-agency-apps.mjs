@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { tempotron } from '../src/content.js';
 import { createStore } from '../src/store.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -23,6 +24,15 @@ const apps = [
     subtitle_en: 'Understand and play your chords.',
     description_fr: 'Chords, présenté dans l’application sous le nom ChordsMaster, est un atelier pour explorer les accords à la guitare et au piano. Sélectionnez des notes pour reconnaître un accord, visualisez sa composition sur les deux instruments, transposez-le et écoutez-le. Les accordages alternatifs et le carnet d’accords accompagnent la pratique et la composition.',
     description_en: 'Chords, presented in the app as ChordsMaster, is a workspace for exploring guitar and piano chords. Select notes to identify a chord, see its composition on both instruments, transpose it and listen to it. Alternative tunings and a chord notebook support practice and composition.'
+  },
+  {
+    slug: 'tempotron', title: 'Tempotron',
+    url: tempotron.url.href, image: tempotron.image, category: 'web', published: 1,
+    sector_fr: 'Musique · Tempo', sector_en: 'Music · Tempo',
+    subtitle_fr: 'Trouver le tempo d’un morceau.',
+    subtitle_en: 'Find the tempo of a track.',
+    description_fr: 'Tempotron estime le tempo d’un morceau en battements par minute (BPM). Glissez un fichier audio dans le plug-in ou lancez la lecture d’une piste et cliquez sur LISTEN. Tempotron affiche le tempo estimé et un indice de confiance, sans modifier le son. Si vous hésitez entre 64 et 128 BPM, vous pouvez comparer les deux pulsations et copier la valeur retenue.',
+    description_en: 'Tempotron estimates the tempo of a track in beats per minute (BPM). Drop an audio file onto the plug-in or play a track and click LISTEN. Tempotron shows the estimated tempo and a confidence score, leaving the audio unchanged. If you’re unsure whether to count 64 or 128 BPM, you can compare the two and copy the value that fits.'
   }
 ];
 

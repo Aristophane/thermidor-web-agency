@@ -1,3 +1,8 @@
+export const tempotron = {
+  url: new URL('https://thermidor-agence-web.fr/downloads/Tempotron-VST3-Windows-x64.zip'),
+  image: '/media/tempotron.webp'
+};
+
 export const services = [
   {
     slug: 'developpement-web', enSlug: 'web-development', short: ['Web', 'Web'],
@@ -66,7 +71,7 @@ export const initialProjects = [
 export const copy = {
   fr: {
     nav: ['Expertises', 'Clients', 'Apps', 'L’agence'], contact: 'Parlons de votre projet', allProjects: 'Tous les clients', discover: 'Découvrir le projet',
-    appsLabel: 'Les applications Thermidor', appsTitle: 'Des apps.<br>À portée de main.', appsIntro: 'Découvrez nos applications, leurs usages et leurs fonctionnalités.', appsEmpty: 'Nos applications seront bientôt présentées ici.', appDiscover: 'Découvrir l’app', appBack: 'Retour aux apps', appVisit: 'Ouvrir l’app', appContext: 'L’app en quelques mots', appSelection: 'Application Thermidor',
+    appsLabel: 'Les applications Thermidor', appsTitle: 'Des apps.<br>À portée de main.', appsIntro: 'Découvrez nos applications, leurs usages et leurs fonctionnalités.', appsEmpty: 'Nos applications seront bientôt présentées ici.', appDiscover: 'Découvrir l’app', appBack: 'Retour aux apps', appVisit: 'Ouvrir l’app', vstDownload: 'Télécharger le VST3', vstDetails: 'Windows x64 · ZIP · 3,1 Mo', appContext: 'L’app en quelques mots', appSelection: 'Application Thermidor',
     eyebrow: 'Agence digitale indépendante · Lille, France & Europe',
     hero: 'Des idées claires.<br>Du digital <em>qui compte.</em>',
     intro: 'Nous concevons des sites, des logiciels et des applications utiles. Du premier échange à la mise en ligne, la même exigence : faire simple, juste et durable.',
@@ -94,7 +99,7 @@ export const copy = {
   },
   en: {
     nav: ['Expertise', 'Clients', 'Apps', 'About'], contact: 'Let’s talk about your project', allProjects: 'All clients', discover: 'Explore the project',
-    appsLabel: 'Thermidor applications', appsTitle: 'Useful apps.<br>At your fingertips.', appsIntro: 'Explore our applications, what they do and how to use them.', appsEmpty: 'Our applications will be featured here soon.', appDiscover: 'Explore the app', appBack: 'Back to apps', appVisit: 'Open the app', appContext: 'About the app', appSelection: 'Thermidor application',
+    appsLabel: 'Thermidor applications', appsTitle: 'Useful apps.<br>At your fingertips.', appsIntro: 'Explore our applications, what they do and how to use them.', appsEmpty: 'Our applications will be featured here soon.', appDiscover: 'Explore the app', appBack: 'Back to apps', appVisit: 'Open the app', vstDownload: 'Download VST3', vstDetails: 'Windows x64 · ZIP · 3.1 MB', appContext: 'About the app', appSelection: 'Thermidor application',
     eyebrow: 'Independent digital agency · Lille, France & Europe',
     hero: 'Clear ideas.<br>Digital <em>that matters.</em>',
     intro: 'We build useful websites, software and applications. From our first conversation to launch, one shared ambition: make it simple, thoughtful and lasting.',
