@@ -169,6 +169,18 @@ test('App pages use editable bilingual copy, contextual actions and only publish
         const presentation = presentationFor(entry)[lang];
         assert.ok(detail.includes(entry['description_' + lang]));
         assert.ok(detail.includes(presentation.action));
+        if (['chords', 'pepeleprospecteur'].includes(entry.slug)) {
+          const currentImage = entry.image + '?v=2';
+          assert.ok(list.includes(`src="${currentImage}"`));
+          assert.ok(detail.includes(`src="${currentImage}"`));
+          assert.ok(detail.includes(`href="${currentImage}"`));
+        }
+        if (entry.slug === 'pepeleprospecteur') {
+          assert.ok(detail.includes('href="https://prospection.thermidor-agence-web.fr/"'));
+          assert.ok(detail.includes(lang === 'fr' ? 'Accès réservé à l’équipe Thermidor' : 'Access restricted to the Thermidor team'));
+          assert.ok(list.includes('href="' + path.slice(host.length) + '/pepeleprospecteur"'));
+          assert.ok(list.includes('/media/prospection.webp'));
+        }
         assert.doesNotMatch(detail, /app-example|name="example"|À vous de jouer|Try it out/);
         assert.doesNotMatch(detail, /unreleased-app/);
       }

@@ -36,6 +36,15 @@ export const agencyApps = [
     subtitle_en: 'Find the tempo of your loop.',
     description_fr: 'Glissez un fichier audio dans Tempotron ou cliquez sur LISTEN pendant la lecture d’une piste. Tempotron estime le tempo en battements par minute (BPM) et indique son niveau de confiance. Copiez le tempo dans votre projet sans toucher au son d’origine.',
     description_en: 'Drop an audio file into Tempotron or click LISTEN while a track plays. Get a tempo estimate in BPM and a confidence score, then copy the value into your project. Your original audio stays untouched.'
+  },
+  {
+    slug: 'pepeleprospecteur', title: 'PepeLeProspecteur',
+    url: 'https://prospection.thermidor-agence-web.fr/', image: '/media/prospection.webp',
+    sector_fr: 'Prospection · Outil interne', sector_en: 'Prospecting · Internal tool',
+    subtitle_fr: 'Qui contacter en priorité ?',
+    subtitle_en: 'Who should you reach out to first?',
+    description_fr: 'Quels artisans de la métropole lilloise ont besoin d’un premier site ou d’une refonte ? Chez Thermidor, nous repérons les entreprises sur une carte par métier et par territoire. L’évaluation de leur site guide notre sélection. Nous gardons ensuite une trace des échanges et des relances sur chaque fiche.',
+    description_en: 'Which local businesses around Lille could use their first website or a redesign? At Thermidor, we map businesses by trade and location. A review of each website helps us decide who to contact first. We then track conversations and follow-ups in each company’s profile.'
   }
 ];
 
@@ -59,10 +68,20 @@ export const presentations = {
     theme: 'pulse',
     fr: { action: 'Télécharger Tempotron', alt: 'Tempotron affiche une estimation de 128 BPM et son indice de confiance' },
     en: { action: 'Download Tempotron', alt: 'Tempotron showing a 128 BPM estimate and confidence score' }
+  },
+  PepeLeProspecteur: {
+    theme: 'network',
+    fr: { action: 'Se connecter avec Google', access: 'Accès réservé à l’équipe Thermidor', alt: 'Carte de Lille et liste d’entreprises fictives dans PepeLeProspecteur' },
+    en: { action: 'Sign in with Google', access: 'Access restricted to the Thermidor team', alt: 'PepeLeProspecteur map of Lille and list of fictional businesses' }
   }
 };
 
 export function presentationFor(app) {
   const original = agencyApps.find(record => record.url === app.url);
   return original && presentations[original.title];
+}
+
+// Keep the stored paths stable for the editor and existing installations.
+export function appImageUrl(image) {
+  return image === '/media/chords.webp' || image === '/media/prospection.webp' ? image + '?v=2' : image;
 }

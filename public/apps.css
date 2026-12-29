@@ -4,6 +4,7 @@
 .app-scale { --tone: #544488; --tint: #cec8eb; --drawing: url('/media/app-scale.svg'); }
 .app-keys { --tone: #973d24; --tint: #edc3ad; --drawing: url('/media/app-keys.svg'); }
 .app-pulse { --tone: #734714; --tint: #f1cf8c; --drawing: url('/media/app-pulse.svg'); }
+.app-network { --tone: #24577c; --tint: #c1d9e9; --drawing: url('/media/app-network.svg'); }
 .app-art {
   aspect-ratio: 4/3;
   display: grid;
@@ -79,6 +80,9 @@
 .app-pitch .large-copy { font-size: clamp(15px,1.12vw,17px); line-height: 1.72; margin: 0 0 26px; max-width: 54ch; color: #575d51; }
 .app-pitch .button { background: var(--tone); border: none; font-size: 14px; gap: 40px; min-height: 52px; }
 .app-pitch .button:hover { background: var(--ink); }
+.app-access { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+.app-network .app-pitch h1 { font-size: min(9vw,66px); }
+.app-network .app-caption h2 { font-size: clamp(24px,3vw,44px); }
 .app-hero .app-art { cursor: zoom-in; }
 .app-detail .app-downloads { padding-block: clamp(40px,4vw,64px); scroll-margin-top: 0; }
 
@@ -86,6 +90,15 @@
   .app-catalogue { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (min-width: 900px) {
+  .app-network .app-pitch h1 { font-size: min(3.85vw,55px); }
+  .app-catalogue .app-network:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .app-catalogue .app-network:last-child:nth-child(odd) .app-entry {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: clamp(24px,2.4vw,36px);
+    align-items: center;
+  }
+  .app-catalogue .app-network:last-child:nth-child(odd) .app-caption { padding-top: 0; align-items: center; }
   .app-hero { grid-template-columns: minmax(0, .84fr) minmax(0,1.16fr); }
   .app-pitch h1 { font-size: min(6.2vw,90px); }
   .apps-intro { display: flex; justify-content: space-between; align-items: end; gap: 36px; }

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="16" cy="16" r="1.5" fill="#376585" opacity=".38"/>
+    </pattern>
+    <g id="pin">
+      <circle r="26" fill="#3c7199" fill-opacity=".12" stroke="#48769a"/>
+      <circle r="12" fill="#285579" stroke="#e8f4fb" stroke-width="4"/>
+    </g>
+  </defs>
+  <path fill="url(#grid)" d="M0 0h800v600H0z"/>
+  <g stroke="#46739a" stroke-width="1.7" stroke-opacity=".75">
+    <path d="M-20 240 48 144 208 48 386 140M48 144 112-40M208 48 368-28M-10 476 80 544 268 416M80 544 232 620M592-16 720 80 848 48M720 80 784 240 880 320M720 80 560 215M560 630 656 544 752 464 848 480M656 544 480 514M752 464 848 300"/>
+  </g>
+  <use href="#pin" x="48" y="144"/><use href="#pin" x="720" y="80"/><use href="#pin" x="656" y="544"/>
+  <g fill="#285579"><circle cx="80" cy="544" r="8"/><circle cx="784" cy="240" r="7"/></g>
+  <g fill="#c15b33" stroke="#f8f2e7" stroke-width="3"><circle cx="208" cy="48" r="10"/><circle cx="752" cy="464" r="10"/></g>
+</svg>

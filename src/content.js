@@ -82,6 +82,7 @@ export const copy = {
   fr: {
     nav: ['Expertises', 'Clients', 'Apps', 'L’agence'], contact: 'Parlons de votre projet', allProjects: 'Tous les clients', discover: 'Découvrir le projet',
     downloads: 'Téléchargements', download: 'Télécharger', standalone: 'App autonome', plugin: 'Plug-in VST3', megabytes: 'Mo',
+    fieldTitle: 'Sur le terrain, <em>en studio.</em>', fieldIntro: 'Trouver une station sur son trajet, identifier un accord ou préparer une tournée de prospection. Découvrez les outils conçus par Thermidor.',
     downloadGuide: 'Utilisez le plug-in VST3 sur une piste audio ou ouvrez un fichier directement dans l’app autonome.',
     macNotice: 'Les versions Mac ne sont pas notariées par Apple. macOS peut bloquer leur ouverture.',
     appsLabel: 'Les applications Thermidor', appsTitle: 'Sur la route, <em>en studio.</em>', appsIntro: 'Où faire le plein sur votre trajet ? Quel accord venez-vous de jouer ? Nos applications vous aident à trouver la réponse.', appsEmpty: 'Nos applications seront bientôt présentées ici.', appBack: 'Retour aux apps', appVisit: 'Ouvrir l’app',
@@ -113,6 +114,7 @@ export const copy = {
   en: {
     nav: ['Expertise', 'Clients', 'Apps', 'About'], contact: 'Let’s talk about your project', allProjects: 'All clients', discover: 'Explore the project',
     downloads: 'Downloads', download: 'Download', standalone: 'Standalone app', plugin: 'VST3 plug-in', megabytes: 'MB',
+    fieldTitle: 'In the field, <em>in the studio.</em>', fieldIntro: 'Find a fuel stop along your route, identify a chord or plan your next round of outreach. Explore the tools we build at Thermidor.',
     downloadGuide: 'Use the VST3 plug-in on a track in your DAW or open a file directly in the standalone app.',
     macNotice: 'The Mac builds are not notarized by Apple. macOS may block them from opening.',
     appsLabel: 'Thermidor applications', appsTitle: 'On the road, <em>in the studio.</em>', appsIntro: 'Where should you fill up on your route? What chord did you just play? Our apps help you find the answer.', appsEmpty: 'Our applications will be featured here soon.', appBack: 'Back to apps', appVisit: 'Open the app',
