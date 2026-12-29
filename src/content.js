@@ -15,46 +15,118 @@ export const tempotron = {
 
 export const services = [
   {
-    slug: 'developpement-web', enSlug: 'web-development', short: ['Web', 'Web'],
-    title: ['Développement web', 'Web development'],
-    intro: ['Des sites et applications web qui répondent à vos besoins, et donnent envie de les utiliser.', 'Websites and web applications built around your needs, and a pleasure to use.'],
-    description: ['Du site vitrine à la plateforme métier, nous concevons le front-end et le back-end comme un ensemble cohérent. Une navigation claire, des temps de chargement courts et une architecture qui accompagne votre évolution.', 'From a company website to a business platform, we design the front end and back end as one coherent system. Clear navigation, fast loading and an architecture that can grow with you.'],
-    items: [['Sites vitrines et e-commerce', 'Applications web sur mesure', 'API et connexions à vos outils', 'Performance, accessibilité et maintenance'], ['Company websites and e-commerce', 'Custom web applications', 'APIs and integrations', 'Performance, accessibility and maintenance']]
+    slug: 'developpement-web', enSlug: 'web-development', art: 'web',
+    short: ['Web', 'Web'], title: ['Développement web', 'Web development'],
+    intro: ['De la première visite à la demande de devis.', 'From first visit to first enquiry.'],
+    description: ['Un visiteur découvre votre offre sur son téléphone. Trouve-t-il le bon produit et sait-il comment demander un prix ? Nous concevons des sites, boutiques et applications web qui le guident de sa première recherche à la prise de contact.', 'Someone finds your business on their phone. Can they find the right product and see how to get a quote? We design websites, online shops and web apps that guide visitors from their first search to their first enquiry.'],
+    cta: ['Parlons de votre site', 'Discuss your website'],
+    items: [
+      [
+        ['Orienter vos visiteurs', 'Nous organisons vos pages selon les questions de vos clients et les mots qu’ils emploient.'],
+        ['Faciliter le passage à l’action', 'Du formulaire au panier, nous testons la rapidité et l’accessibilité de chaque étape sur mobile et ordinateur.'],
+        ['Relier le site à vos outils', 'Nous connectons les demandes et les commandes à vos logiciels, puis assurons le suivi technique du site.']
+      ],
+      [
+        ['Guide your visitors', 'We organise pages around the questions your customers ask and the words they use.'],
+        ['Make the next step easy', 'From enquiry forms to checkout, we test speed and accessibility at every step on phones and computers.'],
+        ['Connect your systems', 'We route enquiries and orders to your existing software and keep your site running smoothly.']
+      ]
+    ]
   },
   {
-    slug: 'logiciels-sur-mesure', enSlug: 'custom-software', short: ['Logiciel', 'Software'],
-    title: ['Logiciels sur mesure', 'Custom software'],
-    intro: ['Des outils qui s’adaptent à votre métier. Et vous simplifient le quotidien.', 'Tools that adapt to your business and make everyday work easier.'],
-    description: ['Nous partons de vos processus et des usages de vos équipes pour développer des outils métier utiles : gestion, suivi, automatisation et consolidation des données. Le périmètre est défini ensemble, puis livré par étapes.', 'We start with your workflows and the way your teams work to develop useful business tools for management, tracking, automation and data consolidation. We define the scope together and deliver in stages.'],
-    items: [['Outils métier et interfaces de gestion', 'Automatisation des processus', 'Connexion aux systèmes existants', 'Évolution et maintenance applicative'], ['Business tools and management interfaces', 'Process automation', 'Integration with existing systems', 'Application maintenance and evolution']]
+    slug: 'logiciels-sur-mesure', enSlug: 'custom-software', art: 'software',
+    short: ['Logiciel', 'Software'], title: ['Logiciels sur mesure', 'Custom software'],
+    intro: ['Saisissez une fois. Toute l’équipe est à jour.', 'Enter it once. Keep everyone up to date.'],
+    description: ['Une commande arrive par mail, passe dans un tableur, puis dans le logiciel de facturation. À chaque étape, quelqu’un recopie les mêmes informations. Nous créons un outil métier qui les fait circuler entre vos équipes.', 'An order lands in an inbox, moves to a spreadsheet and ends up in the billing system. Someone types the same details at every step. We build software that carries those details from one team to the next.'],
+    cta: ['Décrivez-nous votre métier', 'Tell us how you work'],
+    items: [
+      [
+        ['Repérer les tâches répétitives', 'Nous suivons un dossier avec vos équipes pour voir où les informations se perdent et quelles saisies automatiser.'],
+        ['Partager une vue fiable', 'Chaque personne retrouve les dossiers, les échéances et les actions qui la concernent, selon ses droits d’accès.'],
+        ['Adopter l’outil par étapes', 'Nous connectons vos logiciels existants et livrons une première version que vos équipes peuvent tester sur de vrais dossiers.']
+      ],
+      [
+        ['Spot repetitive work', 'We follow a real case with your team to see where details get lost and which tasks can be automated.'],
+        ['Give everyone a clear view', 'Each person can see the records, deadlines and next steps relevant to their role and permissions.'],
+        ['Roll out in stages', 'We connect your existing tools and deliver a first version your team can try with real cases.']
+      ]
+    ]
   },
   {
-    slug: 'applications-mobiles', enSlug: 'mobile-apps', short: ['Mobile', 'Mobile'],
-    title: ['Applications mobiles', 'Mobile applications'],
-    intro: ['L’essentiel de votre service, à portée de main.', 'The heart of your service, within easy reach.'],
-    description: ['Nous concevons des applications mobiles autour de parcours simples et des conditions réelles d’utilisation. Du prototype à la publication, les choix techniques se font selon votre public, vos fonctionnalités et votre budget.', 'We design mobile applications around simple journeys and real-world use. From prototype to release, technical choices follow your audience, features and budget.'],
-    items: [['Conception des parcours et prototypes', 'Développement iOS et Android', 'API et synchronisation des données', 'Accompagnement à la publication'], ['User journeys and prototypes', 'iOS and Android development', 'APIs and data synchronisation', 'Release support']]
+    slug: 'applications-mobiles', enSlug: 'mobile-apps', art: 'mobile',
+    short: ['Mobile', 'Mobile'], title: ['Applications mobiles', 'Mobile applications'],
+    intro: ['Réserver, modifier, confirmer en quelques gestes.', 'Book, change and confirm in a few taps.'],
+    description: ['Un rendez-vous à déplacer entre deux trains ? Vos clients doivent pouvoir choisir un nouveau créneau et recevoir leur confirmation avant de monter à bord. Nous concevons des applications iOS et Android pour ces moments du quotidien.', 'Changing an appointment between trains? Your customers should be able to pick a new time and get confirmation before they board. We build iOS and Android apps around everyday moments like these.'],
+    cta: ['Parlons de votre application', 'Discuss your app'],
+    items: [
+      [
+        ['Tester avant de développer', 'Un prototype à manipuler sur téléphone permet de vérifier que chaque étape est claire, même d’une seule main.'],
+        ['Garder les données à jour', 'Nous relions l’application à vos outils pour synchroniser les disponibilités, les changements et les confirmations.'],
+        ['Préparer la sortie', 'Nous testons sur plusieurs appareils et vous accompagnons jusqu’à la publication sur l’App Store et Google Play.']
+      ],
+      [
+        ['Test before you build', 'A working prototype lets you check each step on a phone, even when you only have one hand free.'],
+        ['Keep data in sync', 'We connect the app to your systems so availability, changes and confirmations stay up to date.'],
+        ['Get ready for launch', 'We test on different devices and help you publish on the App Store and Google Play.']
+      ]
+    ]
   },
   {
-    slug: 'referencement-seo', enSlug: 'search-engine-optimisation', short: ['SEO', 'SEO'],
-    title: ['Référencement naturel', 'Search engine optimisation'],
-    intro: ['Être trouvé par les bonnes personnes, pour les bonnes raisons.', 'Be found by the right people, for the right reasons.'],
-    description: ['Le référencement commence dans la structure du site. Nous travaillons l’indexabilité, la performance, l’organisation des pages et la pertinence des contenus pour rendre votre offre lisible par vos visiteurs et les moteurs de recherche.', 'Search visibility starts with your website structure. We work on crawlability, performance, page organisation and content relevance so your offer is clear to visitors and search engines.'],
-    items: [['Audit technique et éditorial', 'Architecture et maillage interne', 'Référencement local et multilingue', 'Suivi et priorisation des améliorations'], ['Technical and content audits', 'Site architecture and internal linking', 'Local and multilingual SEO', 'Monitoring and prioritised improvements']]
+    slug: 'referencement-seo', enSlug: 'search-engine-optimisation', art: 'seo',
+    short: ['SEO', 'SEO'], title: ['Référencement naturel', 'Search engine optimisation'],
+    intro: ['Soyez visible quand vos clients vous cherchent.', 'Get found when customers are looking.'],
+    description: ['Votre client cherche une « table en chêne sur mesure à Lille ». Quelle page lui montrera vos modèles et lui permettra de demander un prix ? Nous partons de ces recherches précises pour travailler votre référencement naturel.', 'A customer searches for “bespoke oak tables in Lille”. Which page shows your work and helps them get a price? We build your search strategy around the specific phrases people use when they’re ready to choose.'],
+    cta: ['Parlons de votre visibilité', 'Discuss your visibility'],
+    items: [
+      [
+        ['Lever les obstacles techniques', 'Nous vérifions quelles pages les moteurs peuvent lire et indexer, puis nous classons les corrections par priorité.'],
+        ['Répondre aux bonnes recherches', 'Nous travaillons les titres, les contenus et les liens entre vos pages en tenant compte des villes et des langues que vous ciblez.'],
+        ['Mesurer les contacts obtenus', 'Nous rapprochons les requêtes et les pages visitées des prises de contact pour décider quels contenus améliorer.']
+      ],
+      [
+        ['Remove technical barriers', 'We check which pages search engines can read and index, then put the most important fixes first.'],
+        ['Match search intent', 'We refine titles, copy and internal links for the locations and languages you want to reach.'],
+        ['Track enquiries', 'We review search terms, landing pages and enquiries together to decide which content to improve next.']
+      ]
+    ]
   },
   {
-    slug: 'integration-intelligence-artificielle', enSlug: 'ai-integration', short: ['Intelligence artificielle', 'Artificial intelligence'],
-    title: ['Intégration IA', 'AI integration'],
-    intro: ['L’intelligence artificielle là où elle apporte une utilité concrète.', 'Artificial intelligence where it makes a practical difference.'],
-    description: ['Nous identifions les tâches pour lesquelles l’IA peut aider vos équipes, puis intégrons les solutions à vos outils. Les données utilisées, les coûts, la qualité des réponses et la supervision humaine font partie du cadrage dès le départ.', 'We identify tasks where AI can support your teams, then integrate solutions into your tools. Data handling, costs, response quality and human oversight are part of the project from the start.'],
-    items: [['Étude des usages et preuve de concept', 'Assistants connectés à vos documents', 'Automatisation et enrichissement de données', 'Intégration API et évaluation des résultats'], ['Use-case assessment and proof of concept', 'Assistants connected to your documents', 'Automation and data enrichment', 'API integration and output evaluation']]
+    slug: 'integration-intelligence-artificielle', enSlug: 'ai-integration', art: 'ai',
+    short: ['Intelligence artificielle', 'Artificial intelligence'], title: ['Intégration IA', 'AI integration'],
+    intro: ['Vos équipes posent la question. Vos documents ont la réponse.', 'Give your team answers from your own documents.'],
+    description: ['Quelle garantie s’applique à cette commande ? Au lieu de parcourir chaque contrat, votre équipe interroge un assistant connecté à vos documents. Il propose une réponse et indique le passage à vérifier avant de répondre au client.', 'Which warranty covers this order? Your team can ask an assistant connected to your documents. It drafts an answer and points to the relevant clause so a colleague can check it before replying to the customer.'],
+    cta: ['Parlons de vos besoins en IA', 'Discuss your AI project'],
+    items: [
+      [
+        ['Choisir une tâche utile', 'Nous testons un premier usage sur des exemples de votre quotidien et comparons le temps gagné au coût de chaque réponse.'],
+        ['Maîtriser les accès', 'Nous définissons avec vous les sources autorisées et les droits de chacun, puis intégrons l’assistant à vos outils.'],
+        ['Vérifier les réponses', 'Avec vos équipes, nous repérons les erreurs et les questions qui exigent un avis humain. Vous gardez la main sur ce qui est envoyé.']
+      ],
+      [
+        ['Pick a useful task', 'We test a first use case with real examples and weigh the time saved against the cost per answer.'],
+        ['Control access', 'Together we define which sources the assistant can use and who can access them, then integrate it into your tools.'],
+        ['Check the answers', 'We test errors and unanswered questions with your team. You decide what gets sent to customers.']
+      ]
+    ]
   },
   {
-    slug: 'gouvernance-projet', enSlug: 'project-governance', short: ['Gouvernance', 'Governance'],
-    title: ['Gouvernance de projet', 'Project governance'],
-    intro: ['Un cap clair, des décisions éclairées, un projet qui avance.', 'A clear direction, informed decisions and steady progress.'],
-    description: ['Nous relions les objectifs métier aux réalités techniques. Cadrage, feuille de route, coordination des intervenants et suivi des risques : chaque étape vous donne de la visibilité sur les priorités, les arbitrages et la livraison.', 'We connect business objectives with technical realities. Scoping, roadmaps, stakeholder coordination and risk monitoring give you visibility over priorities, decisions and delivery at every stage.'],
-    items: [['Cadrage et feuille de route', 'Coordination métier et technique', 'Suivi des budgets, délais et risques', 'Recette et accompagnement au lancement'], ['Scoping and roadmaps', 'Business and technical coordination', 'Budget, schedule and risk monitoring', 'Acceptance testing and launch support']]
+    slug: 'gouvernance-projet', enSlug: 'project-governance', art: 'governance',
+    short: ['Gouvernance', 'Governance'], title: ['Gouvernance de projet', 'Project governance'],
+    intro: ['Qui décide quoi, et pour quand ?', 'Who decides what, and by when?'],
+    description: ['La date de lancement approche et deux équipes ont des priorités différentes. Nous réunissons les décideurs, les équipes métier et les développeurs pour choisir ce qui doit être livré, ce qui peut attendre et qui prend la suite.', 'Launch day is close and two teams have different priorities. We bring decision makers, business teams and developers together to agree on what must ship, what can wait and who takes the next step.'],
+    cta: ['Faisons le point sur votre projet', 'Review your project'],
+    items: [
+      [
+        ['Fixer les priorités', 'Nous traduisons vos objectifs en étapes avec un responsable, une échéance et un critère de réussite pour chacune.'],
+        ['Décider en connaissance de cause', 'À chaque changement, nous précisons les conséquences sur le budget, les délais et les risques pour vous aider à choisir.'],
+        ['Valider le lancement', 'Nous organisons les tests avec les utilisateurs et suivons les derniers points bloquants jusqu’à la mise en service.']
+      ],
+      [
+        ['Set priorities', 'We turn your goals into milestones, each with a named owner, a deadline and a clear test for success.'],
+        ['Weigh each decision', 'When plans change, we explain the impact on costs, timing and risks so you can choose a way forward.'],
+        ['Sign off with confidence', 'We coordinate acceptance tests with users and track outstanding issues through to launch.']
+      ]
+    ]
   }
 ];
 
@@ -89,8 +161,8 @@ export const copy = {
     seeProjects: 'Découvrir nos clients', heroAside: 'La technique au service<br>de votre ambition.',
     selected: 'Une sélection de collaborations', projectsTitle: 'Des clients.<br>Des liens durables.',
     projectsIntro: 'Choisir une tenue, imaginer un meuble, lancer une gamme. Découvrez comment nous avons conçu chaque site autour des besoins de ses visiteurs.',
-    expertiseLabel: 'Ce que nous faisons', expertiseTitle: 'De la vision<br>à la réalisation.',
-    expertiseIntro: 'Les bonnes compétences, au bon moment. Nous vous accompagnons sur l’ensemble de votre projet ou sur un besoin précis.',
+    expertiseLabel: 'Ce que nous faisons', expertiseTitle: 'Nos <em>expertises.</em>',
+    expertiseIntro: 'Attirer de nouveaux clients, simplifier le travail de vos équipes ou préparer un lancement. Par où souhaitez-vous commencer ?',
     approachLabel: 'L’esprit Thermidor', approachTitle: 'La bonne technologie.<br>La relation en plus.',
     approachText: 'Nous aimons comprendre avant de construire. Votre métier, vos contraintes et vos ambitions donnent le cap. Ensuite, nous choisissons les outils et la méthode qui font avancer votre projet.',
     approachLink: 'Faire connaissance', method: ['Comprendre', 'Concevoir', 'Construire', 'Accompagner'],
@@ -120,8 +192,8 @@ export const copy = {
     seeProjects: 'Meet our clients', heroAside: 'Technology in service<br>of your ambition.',
     selected: 'Selected collaborations', projectsTitle: 'Our clients.<br>Lasting partnerships.',
     projectsIntro: 'Choosing workwear, designing furniture or launching a product range. See how we built each site around what its visitors came to do.',
-    expertiseLabel: 'What we do', expertiseTitle: 'From vision<br>to reality.',
-    expertiseIntro: 'The right expertise, at the right time. We can support your entire project or help with a specific need.',
+    expertiseLabel: 'What we do', expertiseTitle: 'Our <em>expertise.</em>',
+    expertiseIntro: 'Reach new customers, make everyday work easier or get ready for launch. Where would you like to start?',
     approachLabel: 'The Thermidor approach', approachTitle: 'The right technology.<br>A closer partnership.',
     approachText: 'We believe in understanding before building. Your business, constraints and ambitions set the direction. Then we choose the tools and approach that move your project forward.',
     approachLink: 'Get to know us', method: ['Understand', 'Design', 'Build', 'Support'],

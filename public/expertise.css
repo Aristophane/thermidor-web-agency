@@ -1,0 +1,89 @@
+/* Colours echo the ink of each illustration. */
+.discipline-web { --tone: #205980; }
+.discipline-software { --tone: #266443; }
+.discipline-mobile { --tone: #973e27; }
+.discipline-seo { --tone: #7a5015; }
+.discipline-ai { --tone: #584088; }
+.discipline-governance { --tone: #176358; }
+
+.expertise-heading > p:not(.eyebrow) { max-width: 35ch; color: var(--muted); font-size: 15px; line-height: 1.65; }
+.expertise-heading .text-link { margin-top: 6px; justify-self: start; }
+.service-row { grid-template-columns: clamp(88px,8.5vw,120px) minmax(0,1fr) auto; align-items: center; }
+.service-row > span { font-size: 23px; }
+.service-row p { font-size: 14px; line-height: 1.55; }
+.service-row h3 { margin-bottom: 5px; letter-spacing: -.04em; }
+.expertise-art { width: 100%; }
+.expertise-visual { overflow: hidden; }
+.expertise-visual img { transition: transform .4s cubic-bezier(.22,1,.36,1); }
+.expertise-grid, .expertise-scope, .expertise-related {
+  margin-inline: var(--gutter);
+  border-bottom: 1px solid var(--line);
+}
+.expertise-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(38px, 4vw, 64px) clamp(22px, 2.2vw, 32px);
+  padding-bottom: clamp(52px, 6vw, 96px);
+}
+.expertise-grid article { container-type: inline-size; }
+.expertise-grid .app-caption h2 { font-size: clamp(24px, 7.3cqi, 34px); letter-spacing: -.05em; text-wrap: balance; }
+.expertise-grid .app-caption p { text-wrap: pretty; }
+.expertise-detail .app-pitch h1 { font-size: clamp(45px, 10.1vw, 76px); text-wrap: balance; }
+.expertise-detail .app-pitch .button { max-width: 100%; gap: clamp(14px, 2.4vw, 34px); }
+.expertise-scope { padding-block: clamp(38px, 4.5vw, 72px); }
+.expertise-scope h2 { font-size: clamp(30px, 3vw, 48px); text-wrap: balance; margin-bottom: 1em; }
+.expertise-scope h2 span, .expertise-related a span { color: var(--tone); }
+.expertise-scope ol {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: clamp(26px,4vw,64px);
+  counter-reset: step;
+  list-style: none;
+}
+.expertise-scope li { counter-increment: step; }
+.expertise-scope li::before {
+  content: counter(step, decimal-leading-zero);
+  display: flex;
+  align-items: center;
+  font: italic 24px Georgia, serif;
+  color: var(--tone);
+  margin-bottom: 16px;
+  line-height: 1;
+}
+.expertise-scope h3 { font-size: clamp(21px,1.65vw,26px); line-height: 1.22; letter-spacing: -.04em; margin-bottom: 12px; text-wrap: balance; }
+.expertise-scope p { font-size: 15px; color: #575d51; line-height: 1.7; margin: 0; max-width: 58ch; }
+.expertise-related { display: flex; align-items: center; flex-wrap: wrap; gap: 0 32px; padding-block: 22px; }
+.expertise-related p { margin: 0 auto 0 0; color: var(--muted); }
+.expertise-related a { font-size: 14px; font-weight: 600; padding-block: 12px; }
+.expertise-related a:is(:hover,:focus-visible) { color: var(--tone); text-decoration: underline; text-underline-offset: 4px; }
+@media (min-width: 660px) {
+  .expertise-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (min-width: 800px) {
+  .expertise-scope ol { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (min-width: 900px) {
+  .expertise-detail .app-pitch h1 { font-size: min(4.65vw,73px); }
+  .expertise-detail .app-pitch .app-promise { font-size: min(2.12vw,32px); }
+}
+@media (min-width: 1060px) {
+  .expertise-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 899px) {
+  .expertise-related p { flex-basis: 100%; margin-bottom: 8px; }
+}
+@media (max-width: 600px) {
+  .expertise-detail .app-links { gap: 10px; }
+  .expertise-detail .app-links a { font-size: 11px; }
+  .expertise-detail .app-links a:last-child { text-wrap: balance; }
+  .expertise-detail .app-pitch h1 { font-size: min(11.25vw, 56px); }
+  .expertise-scope li { display: grid; grid-template-columns: auto 1fr; gap: 0 16px; }
+  .expertise-scope li::before { grid-row: span 2; font-size: 20px; align-self: start; margin-top: 3px; }
+  .expertise-scope h3 { margin-bottom: 7px; }
+  .expertise-related { column-gap: 22px; }
+  .service-row { grid-template-columns: min(19vw,84px) minmax(0,1fr) auto; gap: 12px; }
+  .service-row > span { font-size: 18px; }
+  .service-row h3 { font-size: 18px; }
+  .service-row p { font-size: 13px; }
+}

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <pattern id="dots" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.45" fill="#39265e"/></pattern>
+    <pattern id="stripe" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V7" stroke="#39265e" stroke-width="2"/></pattern>
+  </defs>
+  <rect width="800" height="600" fill="#ded6f5"/>
+  <circle cx="403" cy="302" r="232" fill="#bbaded"/>
+  <g transform="rotate(-24 400 300)" fill="none" stroke="#39265e" stroke-width="1.4" opacity=".48">
+    <ellipse cx="400" cy="300" rx="475" ry="155"/>
+    <ellipse cx="400" cy="300" rx="475" ry="169" stroke-dasharray="3 7"/>
+  </g>
+  <g opacity=".48" fill="url(#dots)"><circle cx="211" cy="428" r="93"/><circle cx="598" cy="183" r="95"/></g>
+  <path transform="translate(113 169) scale(0.95)" d="M0-20Q2 0 20 0Q0 2 0 20Q-2 0-20 0Q0-2 0-20" fill="#39265e"/><path transform="translate(140 138) scale(0.45)" d="M0-20Q2 0 20 0Q0 2 0 20Q-2 0-20 0Q0-2 0-20" fill="#39265e"/><path transform="translate(704 389) scale(0.9)" d="M0-20Q2 0 20 0Q0 2 0 20Q-2 0-20 0Q0-2 0-20" fill="#39265e"/>
+  <g stroke="#39265e" stroke-width="4" fill="#fffdf2" stroke-linecap="round" stroke-linejoin="round">
+
+    <g transform="rotate(-12 355 308)">
+      <rect x="200" y="128" width="305" height="350" rx="16" fill="#39265e"/>
+      <rect x="188" y="115" width="305" height="350" rx="16" fill="#8368c9"/>
+      <rect x="218" y="99" width="305" height="350" rx="16"/>
+      <path d="M252 156H363" stroke-width="15"/>
+      <path d="M252 208H437M252 235H402M252 262H470M252 330H409M252 360H452M252 390H356" stroke-width="8"/>
+      <rect x="244" y="282" width="198" height="25" rx="3" stroke="none" fill="#ffd477"/>
+      <path d="M252 294H428" stroke-width="8"/>
+    </g>
+    <g transform="translate(520 321) rotate(6)">
+      <path d="M-126-73Q-126-119-80-119H111Q157-119 157-73V65Q157 111 111 111H-10L-87 179V110Q-126 110-126 65Z" fill="#39265e"/>
+      <path d="M-138-87Q-138-133-92-133H99Q145-133 145-87V51Q145 97 99 97H-22L-99 165V96Q-138 96-138 51Z" fill="#bbaded"/>
+      <path d="M-13-104Q-3-30 70-18Q-2-9-13 65Q-25-8-96-18Q-24-31-13-104Z" fill="#ffd477"/>
+      <path d="M77-100Q79-72 107-70Q79-66 77-41Q74-66 47-70Q74-72 77-100Z"/>
+    </g>
+  </g>
+</svg>

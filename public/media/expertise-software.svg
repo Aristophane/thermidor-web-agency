@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <pattern id="dots" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.45" fill="#154737"/></pattern>
+    <pattern id="stripe" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V7" stroke="#154737" stroke-width="2"/></pattern>
+  </defs>
+  <rect width="800" height="600" fill="#c9e2cd"/>
+  <circle cx="403" cy="302" r="232" fill="#9bccac"/>
+  <g transform="rotate(-24 400 300)" fill="none" stroke="#154737" stroke-width="1.4" opacity=".48">
+    <ellipse cx="400" cy="300" rx="475" ry="155"/>
+    <ellipse cx="400" cy="300" rx="475" ry="169" stroke-dasharray="3 7"/>
+  </g>
+  <g opacity=".48" fill="url(#dots)"><circle cx="211" cy="428" r="93"/><circle cx="598" cy="183" r="95"/></g>
+  <path transform="translate(113 169) scale(0.95)" d="M0-20Q2 0 20 0Q0 2 0 20Q-2 0-20 0Q0-2 0-20" fill="#154737"/><path transform="translate(140 138) scale(0.45)" d="M0-20Q2 0 20 0Q0 2 0 20Q-2 0-20 0Q0-2 0-20" fill="#154737"/><path transform="translate(704 389) scale(0.9)" d="M0-20Q2 0 20 0Q0 2 0 20Q-2 0-20 0Q0-2 0-20" fill="#154737"/>
+  <g stroke="#154737" stroke-width="4" fill="#fffdf2" stroke-linecap="round" stroke-linejoin="round">
+
+    <g transform="rotate(-5 400 300)">
+      <rect x="169" y="132" width="421" height="333" rx="20" fill="#154737"/>
+      <rect x="156" y="118" width="421" height="333" rx="20"/>
+      <path d="M236 118V451H176Q156 451 156 431V138Q156 118 176 118Z" fill="#398661"/>
+      <circle cx="196" cy="159" r="16" fill="#ffbd72"/>
+      <path d="M183 226H209M183 254H209M183 282H209" stroke="#fffdf2" stroke-width="8"/>
+      <path d="M273 163H387" stroke-width="13"/>
+      <path d="M274 192H471" stroke-width="6" stroke="#398661"/>
+      <rect x="270" y="229" width="119" height="75" rx="11" fill="#c9e2cd"/>
+      <path d="M305 268 322 284 354 248" fill="none" stroke-width="9"/>
+      <path d="M391 267H464V331M329 304V374H425" stroke-width="5" fill="none"/>
+      <circle cx="329" cy="374" r="14" fill="#ffbd72"/>
+    </g>
+    <g transform="translate(554 372)">
+      <polygon points="-28,87 -15,90 -14,115 14,115 15,90 28,87 40,82 57,101 79,85 65,64 74,53 81,42 105,49 114,22 90,13 91,0 90,-13 114,-22 105,-49 81,-42 74,-53 65,-64 79,-85 57,-101 40,-82 28,-87 15,-90 14,-115 -14,-115 -15,-90 -28,-87 -40,-82 -57,-101 -79,-85 -65,-64 -74,-53 -81,-42 -105,-49 -114,-22 -90,-13 -91,0 -90,13 -114,22 -105,49 -81,42 -74,53 -65,64 -79,85 -57,101 -40,82" transform="translate(10 13)" fill="#154737"/>
+      <polygon points="-28,87 -15,90 -14,115 14,115 15,90 28,87 40,82 57,101 79,85 65,64 74,53 81,42 105,49 114,22 90,13 91,0 90,-13 114,-22 105,-49 81,-42 74,-53 65,-64 79,-85 57,-101 40,-82 28,-87 15,-90 14,-115 -14,-115 -15,-90 -28,-87 -40,-82 -57,-101 -79,-85 -65,-64 -74,-53 -81,-42 -105,-49 -114,-22 -90,-13 -91,0 -90,13 -114,22 -105,49 -81,42 -74,53 -65,64 -79,85 -57,101 -40,82" fill="#ffbd72"/>
+      <circle r="61" fill="url(#stripe)"/>
+      <circle r="41" fill="#fffdf2"/>
+      <circle r="31" fill="#9bccac"/>
+    </g>
+    <path d="M626 204 653 174M640 224 682 214M600 186 607 150" stroke-width="6"/>
+  </g>
+</svg>

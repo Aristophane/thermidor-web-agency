@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <pattern id="dots" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.45" fill="#59391b"/></pattern>
+    <pattern id="stripe" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V7" stroke="#59391b" stroke-width="2"/></pattern>
+  </defs>
+  <rect width="800" height="600" fill="#f3dfaa"/>
+  <circle cx="403" cy="302" r="232" fill="#e9c569"/>
+  <g transform="rotate(-24 400 300)" fill="none" stroke="#59391b" stroke-width="1.4" opacity=".48">
+    <ellipse cx="400" cy="300" rx="475" ry="155"/>
+    <ellipse cx="400" cy="300" rx="475" ry="169" stroke-dasharray="3 7"/>
+  </g>
+  <g opacity=".48" fill="url(#dots)"><circle cx="211" cy="428" r="93"/><circle cx="598" cy="183" r="95"/></g>
+  <path transform="translate(113 169) scale(0.95)" d="M0-20Q2 0 20 0Q0 2 0 20Q-2 0-20 0Q0-2 0-20" fill="#59391b"/><path transform="translate(140 138) scale(0.45)" d="M0-20Q2 0 20 0Q0 2 0 20Q-2 0-20 0Q0-2 0-20" fill="#59391b"/><path transform="translate(704 389) scale(0.9)" d="M0-20Q2 0 20 0Q0 2 0 20Q-2 0-20 0Q0-2 0-20" fill="#59391b"/>
+  <g stroke="#59391b" stroke-width="4" fill="#fffdf2" stroke-linecap="round" stroke-linejoin="round">
+
+    <g transform="rotate(-8 370 292)">
+      <rect x="170" y="122" width="415" height="354" rx="18" fill="#59391b"/>
+      <rect x="158" y="108" width="415" height="354" rx="18"/>
+      <rect x="184" y="136" width="360" height="59" rx="30" fill="#f3dfaa"/>
+      <path d="M215 165H373" stroke-width="9"/>
+      <circle cx="508" cy="162" r="11"/><path d="M516 171 526 181"/>
+      <path d="M197 238H324M197 343H302" stroke-width="13"/>
+      <path d="M197 270H477M197 291H421M197 376H466M197 397H380" stroke="#e9a627" stroke-width="7"/>
+    </g>
+    <g transform="translate(481 289) rotate(-5)">
+      <rect x="-25" y="129" width="58" height="164" rx="28" fill="#59391b" transform="rotate(-41)"/>
+      <rect x="-32" y="107" width="54" height="168" rx="26" fill="#e9a627" transform="rotate(-41)"/>
+      <circle cx="6" cy="11" r="125" fill="#59391b"/>
+      <circle r="125" fill="#82c4a4"/><circle r="104" fill="#fffdf2"/>
+      <path d="M-70 40-19-9 10 18 65-42M25-42H65V-2" fill="none" stroke-width="12"/>
+    </g>
+    <path d="M598 180 632 146M615 205 658 196M574 162 583 126" stroke-width="6"/>
+  </g>
+</svg>
