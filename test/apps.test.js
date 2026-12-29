@@ -120,7 +120,10 @@ test('Tempotron import serves four local downloads in both languages and keeps a
     assert.deepEqual(files.map(f => f.path), [...expected.keys()]);
     for (const [prefix, label] of [['', 'App autonome'], ['/en', 'Standalone app']]) {
       const html = await (await fetch(host + prefix + '/apps/tempotron')).text();
-      for (const path of expected.keys()) assert.ok(html.includes('href="' + path + '" download'));
+      const description = html.indexOf('class="large-copy preserve-lines"');
+      const downloads = html.indexOf('id="downloads"');
+      assert.ok(description >= 0 && downloads > description);
+      for (const path of expected.keys()) assert.ok(html.indexOf('href="' + path + '" download') > downloads);
       assert.ok(html.includes(label));
       assert.match(html, /Apple Silicon/);
       assert.doesNotMatch(html, /github\.com/i);
