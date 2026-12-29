@@ -6,6 +6,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createApp, validateProject } from '../src/server.js';
+import { tempotron } from '../src/content.js';
 import { createStore } from '../src/store.js';
 import { hashPassword } from '../src/security.js';
 
@@ -93,7 +94,7 @@ test('Apps enforce authentication, CSRF, origin, validation, unique slugs and mi
   assert.equal((await post(`/admin/apps/${store.apps.all()[0].id}/delete`, { csrf })).status, 303);
 });
 
-test('Tempotron import serves a local VST3 download in both languages and keeps admin edits', async () => {
+test('Tempotron import serves four local downloads in both languages and keeps admin edits', async () => {
   const directory = mkdtempSync(join(tmpdir(), 'thermidor-download-'));
   const filename = join(directory, 'apps.sqlite');
   const runImport = () => execFileSync(process.execPath, ['scripts/add-agency-apps.mjs'], {
@@ -109,19 +110,30 @@ test('Tempotron import serves a local VST3 download in both languages and keeps 
     listener = app.listen(0, '127.0.0.1');
     await once(listener, 'listening');
     const host = 'http://127.0.0.1:' + listener.address().port;
-    const path = '/downloads/Tempotron-VST3-Windows-x64.zip';
-    for (const [prefix, label] of [['', 'Télécharger le VST3'], ['/en', 'Download VST3']]) {
+    const files = tempotron.platforms.flatMap(platform => platform.files);
+    const expected = new Map([
+      ['/downloads/Tempotron-VST3-Windows-x64.zip', 'Tempotron.vst3/Contents/x86_64-win/Tempotron.vst3'],
+      ['/downloads/Tempotron-Standalone-Windows-x64.zip', 'Tempotron.exe'],
+      ['/downloads/Tempotron-VST3-macOS-Universal.zip', 'Tempotron.vst3/Contents/MacOS/Tempotron'],
+      ['/downloads/Tempotron-Standalone-macOS-Universal.zip', 'Tempotron.app/Contents/MacOS/Tempotron']
+    ]);
+    assert.deepEqual(files.map(f => f.path), [...expected.keys()]);
+    for (const [prefix, label] of [['', 'App autonome'], ['/en', 'Standalone app']]) {
       const html = await (await fetch(host + prefix + '/apps/tempotron')).text();
-      assert.ok(html.includes('href="' + path + '" download'));
+      for (const path of expected.keys()) assert.ok(html.includes('href="' + path + '" download'));
       assert.ok(html.includes(label));
+      assert.match(html, /Apple Silicon/);
       assert.doesNotMatch(html, /github\.com/i);
     }
-    const zip = await fetch(host + path);
-    assert.equal(zip.status, 200);
-    assert.equal(zip.headers.get('content-type'), 'application/zip');
-    const bytes = Buffer.from(await zip.arrayBuffer());
-    assert.equal(bytes.readUInt32LE(0), 0x04034b50);
-    assert.ok(bytes.includes('Tempotron.vst3/Contents/x86_64-win/Tempotron.vst3'));
+    for (const file of files) {
+      const zip = await fetch(host + file.path);
+      assert.equal(zip.status, 200);
+      assert.equal(zip.headers.get('content-type'), 'application/zip');
+      const bytes = Buffer.from(await zip.arrayBuffer());
+      assert.equal(bytes.length, file.bytes);
+      assert.equal(bytes.readUInt32LE(0), 0x04034b50);
+      assert.ok(bytes.includes(expected.get(file.path)));
+    }
     assert.equal((await fetch(host + record.image)).status, 200);
     imported.apps.save({ ...record, published: 0 }, record.id);
     runImport();
