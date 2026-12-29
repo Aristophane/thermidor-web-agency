@@ -29,18 +29,35 @@
   border-radius: 50%;
 }
 .app-entry:is(:hover,:focus-visible) img, a.app-art:is(:hover,:focus-visible) img { transform: scale(1.035); }
-.apps-intro, .app-catalogue, .app-links, .app-hero { margin-inline: var(--gutter); }
+.apps-intro, .app-catalogue, .app-links, .app-hero, .apps-intro + .listing-empty { margin-inline: var(--gutter); }
 .apps-intro { padding-block: clamp(36px,5vw,76px) clamp(30px,3.8vw,60px); }
 .apps-intro h1 { font-size: clamp(48px,5.5vw,80px); margin: 0; text-wrap: balance; }
 .apps-intro em { white-space: nowrap; }
-.apps-intro .eyebrow { margin-bottom: 16px; }
-.apps-intro > p { font-size: 15px; color: var(--muted); max-width: 39ch; margin: 18px 0 0; }
 .app-catalogue {
+  --column-gap: clamp(20px,2.2vw,32px);
   display: grid;
-  gap: clamp(36px,4.4vw,70px) clamp(24px,2.4vw,36px);
+  grid-template-columns: minmax(0,1fr);
+  gap: clamp(44px,5vw,76px) var(--column-gap);
   padding-bottom: clamp(48px,6vw,90px);
   border-bottom: 1px solid var(--line);
 }
+.app-category { grid-column: 1/-1; }
+.app-category h2 {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin: 0 0 clamp(20px,2vw,32px);
+  font-size: clamp(24px,2.2vw,34px);
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+}
+.app-category h2::after { content: ''; height: 1px; background: var(--line); flex: 1; }
+.app-grid {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 36px var(--column-gap);
+}
+.app-grid article { container-type: inline-size; }
 .app-entry { display: block; overflow-wrap: anywhere; }
 .app-caption { display: flex; justify-content: space-between; gap: 16px; padding-top: 21px; }
 .app-caption > span {
@@ -55,7 +72,7 @@
   transition: background .2s, color .2s;
 }
 .app-entry:is(:hover,:focus-visible) .app-caption > span { color: var(--paper); background: var(--tone); }
-.app-caption h2 { font-size: clamp(30px,3vw,44px); margin: 0 0 8px; }
+.app-caption h3 { font-size: clamp(30px,8.5cqi,42px); line-height: 1.1; letter-spacing: -.055em; margin: 0 0 8px; }
 .app-caption p:last-child { color: var(--muted); margin: 0; font-size: 15px; }
 .app-caption .eyebrow { color: var(--tone); margin-bottom: 10px; }
 .app-links { display: flex; justify-content: space-between; gap: 18px; padding-block: clamp(10px,1.4vw,24px); }
@@ -82,27 +99,25 @@
 .app-pitch .button:hover { background: var(--ink); }
 .app-access { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
 .app-network .app-pitch h1 { font-size: min(9vw,66px); }
-.app-network .app-caption h2 { font-size: clamp(24px,3vw,44px); }
+.app-network .app-caption h3 { font-size: min(8.5cqi,42px); }
 .app-hero .app-art { cursor: zoom-in; }
 .app-detail .app-downloads { padding-block: clamp(40px,4vw,64px); scroll-margin-top: 0; }
 
 @media (min-width: 700px) {
   .app-catalogue { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .app-category.single { grid-column: auto; }
+  .app-grid { grid-template-columns: repeat(auto-fit,minmax(28%,1fr)); }
+}
+@container (max-width: 290px) {
+  .app-caption { gap: 8px; }
+  .app-caption > span { width: 32px; height: 32px; font-size: 18px; }
+  .app-caption h3 { font-size: clamp(24px,10cqi,29px); }
+  .app-caption p:last-child { font-size: 14px; }
 }
 @media (min-width: 900px) {
   .app-network .app-pitch h1 { font-size: min(3.85vw,55px); }
-  .app-catalogue .app-network:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .app-catalogue .app-network:last-child:nth-child(odd) .app-entry {
-    display: grid;
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: clamp(24px,2.4vw,36px);
-    align-items: center;
-  }
-  .app-catalogue .app-network:last-child:nth-child(odd) .app-caption { padding-top: 0; align-items: center; }
   .app-hero { grid-template-columns: minmax(0, .84fr) minmax(0,1.16fr); }
   .app-pitch h1 { font-size: min(6.2vw,90px); }
-  .apps-intro { display: flex; justify-content: space-between; align-items: end; gap: 36px; }
-  .apps-intro > p { width: 30%; padding-bottom: 5px; }
 }
 @media (max-width: 899px) {
   .app-hero .app-art { width: 100%; }
@@ -114,8 +129,7 @@
   .app-caption { padding-top: 16px; }
   .app-art img { width: 82%; }
   .app-hero .app-art img { width: 79%; }
-  .apps-intro h1 { font-size: 12vw; }
-  .apps-intro em { display: block; }
+  .apps-intro h1 { font-size: 10.8vw; }
   .app-pitch h1 { font-size: 14vw; }
   .app-pitch .large-copy { margin-bottom: 20px; }
 }

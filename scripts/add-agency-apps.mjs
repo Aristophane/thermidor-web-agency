@@ -7,6 +7,14 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 // Snapshot for the opt-in copy migration. Skip any customised record.
 const previous = [
   {
+    slug: 'pepeleprospecteur',
+    sector_fr: 'Prospection · Outil interne', sector_en: 'Prospecting · Internal tool',
+    subtitle_fr: 'Qui contacter en priorité ?',
+    subtitle_en: 'Who should you reach out to first?',
+    description_fr: 'Quels artisans de la métropole lilloise ont besoin d’un premier site ou d’une refonte ? Chez Thermidor, nous repérons les entreprises sur une carte par métier et par territoire. L’évaluation de leur site guide notre sélection. Nous gardons ensuite une trace des échanges et des relances sur chaque fiche.',
+    description_en: 'Which local businesses around Lille could use their first website or a redesign? At Thermidor, we map businesses by trade and location. A review of each website helps us decide who to contact first. We then track conversations and follow-ups in each company’s profile.'
+  },
+  {
     slug: 'lebarril-trouvez-le-carburant-le-moins-cher',
     sector_fr: 'Mobilité / Comparateur de prix des carburants', sector_en: 'Mobility / Fuel price comparison',
     subtitle_fr: 'Comparez les prix des carburants en France, près de vous ou sur votre trajet.',

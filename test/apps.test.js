@@ -163,6 +163,12 @@ test('App pages use editable bilingual copy, contextual actions and only publish
       const path = host + (lang === 'fr' ? '/apps' : '/en/apps');
       const list = await (await fetch(path)).text();
       assert.doesNotMatch(list, /unreleased-app/);
+      assert.doesNotMatch(list, /Sur le terrain|en studio|In the field|in the studio|Outil interne|Internal tool/i);
+      const groups = [...list.matchAll(/<section class="app-category[^"]*"[^>]*>\s*<h2[^>]*>(.*?)<\/h2>(.*?)<\/section>/gs)];
+      assert.deepEqual(groups.map(group => group[1]), lang === 'fr'
+        ? ['Musique', 'Mobilité', 'Prospection'] : ['Music', 'Travel', 'Prospecting']);
+      assert.deepEqual(groups.map(group => [...group[2].matchAll(/<h3>(.*?)<\/h3>/g)].map(match => match[1])),
+        [['Kandiskey', 'Chords', 'Tempotron'], ['LeBarril'], ['PepeLeProspecteur']]);
       for (const entry of agencyApps) {
         assert.ok(list.includes(entry['subtitle_' + lang]));
         const detail = await (await fetch(path + '/' + entry.slug)).text();
@@ -177,7 +183,9 @@ test('App pages use editable bilingual copy, contextual actions and only publish
         }
         if (entry.slug === 'pepeleprospecteur') {
           assert.ok(detail.includes('href="https://prospection.thermidor-agence-web.fr/"'));
-          assert.ok(detail.includes(lang === 'fr' ? 'Accès réservé à l’équipe Thermidor' : 'Access restricted to the Thermidor team'));
+          assert.ok(detail.includes(presentation.access));
+          assert.doesNotMatch(detail, /Outil interne|Internal tool|réservé à l’équipe|restricted to the Thermidor team/i);
+          assert.ok(detail.includes('href="' + path.slice(host.length) + '/kandiskey"'));
           assert.ok(list.includes('href="' + path.slice(host.length) + '/pepeleprospecteur"'));
           assert.ok(list.includes('/media/prospection.webp'));
         }

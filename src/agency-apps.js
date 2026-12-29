@@ -40,11 +40,11 @@ export const agencyApps = [
   {
     slug: 'pepeleprospecteur', title: 'PepeLeProspecteur',
     url: 'https://prospection.thermidor-agence-web.fr/', image: '/media/prospection.webp',
-    sector_fr: 'Prospection · Outil interne', sector_en: 'Prospecting · Internal tool',
+    sector_fr: 'Prospection · Suivi commercial', sector_en: 'Prospecting · Sales follow-up',
     subtitle_fr: 'Qui contacter en priorité ?',
     subtitle_en: 'Who should you reach out to first?',
-    description_fr: 'Quels artisans de la métropole lilloise ont besoin d’un premier site ou d’une refonte ? Chez Thermidor, nous repérons les entreprises sur une carte par métier et par territoire. L’évaluation de leur site guide notre sélection. Nous gardons ensuite une trace des échanges et des relances sur chaque fiche.',
-    description_en: 'Which local businesses around Lille could use their first website or a redesign? At Thermidor, we map businesses by trade and location. A review of each website helps us decide who to contact first. We then track conversations and follow-ups in each company’s profile.'
+    description_fr: 'Quels commerces près de chez vous ont besoin d’un premier site ou d’une refonte ? Choisissez un métier et une zone géographique pour repérer les entreprises sur la carte. Comparez les évaluations de leurs sites, sélectionnez vos prospects et planifiez vos relances.',
+    description_en: 'Which businesses near you could use a first website or a redesign? Pick a trade and a location to see companies on the map. Compare website ratings, shortlist prospects and plan your follow-ups.'
   }
 ];
 
@@ -71,8 +71,8 @@ export const presentations = {
   },
   PepeLeProspecteur: {
     theme: 'network',
-    fr: { action: 'Se connecter avec Google', access: 'Accès réservé à l’équipe Thermidor', alt: 'Carte de Lille et liste d’entreprises fictives dans PepeLeProspecteur' },
-    en: { action: 'Sign in with Google', access: 'Access restricted to the Thermidor team', alt: 'PepeLeProspecteur map of Lille and list of fictional businesses' }
+    fr: { action: 'Se connecter', access: 'Compte Google autorisé requis', alt: 'Carte de Lille et liste d’entreprises fictives dans PepeLeProspecteur' },
+    en: { action: 'Sign in', access: 'Requires an authorised Google account', alt: 'PepeLeProspecteur map of Lille and list of fictional businesses' }
   }
 };
 
