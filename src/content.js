@@ -58,24 +58,22 @@ export const services = [
   }
 ];
 
-// Project scope and outcomes have deliberately not been invented.
-// The administrator can enrich these descriptions once confirmed.
 export const initialProjects = [
   { slug: 'snv', title: 'SNV', url: 'https://www.snv-vetements-pro.fr/', image: '/media/snv.webp', category: 'web', position: 0, published: 1,
-    subtitle_fr: 'Le savoir-faire professionnel, en ligne.', subtitle_en: 'Professional expertise, online.',
+    subtitle_fr: 'À chaque métier sa tenue.', subtitle_en: 'Workwear for every trade.',
     sector_fr: 'Vêtements professionnels', sector_en: 'Professional workwear',
-    description_fr: 'SNV conçoit et fabrique des vêtements professionnels pour les entreprises et les collectivités. Son site présente les collections par métier, les possibilités de personnalisation et la fabrication spéciale.',
-    description_en: 'SNV designs and manufactures professional workwear for businesses and public organisations. Its website presents collections by industry, customisation options and bespoke manufacturing.' },
+    description_fr: 'Une tunique pour un cabinet médical ou des vestes aux couleurs d’un restaurant ? Pour SNV, nous avons organisé le catalogue par métier. Les équipes trouvent la bonne coupe, personnalisent leur tenue dans le configurateur et demandent un devis au fabricant.',
+    description_en: 'Medical scrubs for a clinic or jackets in a restaurant’s colours? We organised the SNV catalogue by trade so teams can find the right fit, customise their workwear online and request a quote directly from the manufacturer.' },
   { slug: 'maison-charlet', title: 'Maison Charlet', url: 'https://maisoncharlet.fr/', image: '/media/maison-charlet.webp', category: 'web', position: 1, published: 1,
-    subtitle_fr: 'Une maison, un univers singulier.', subtitle_en: 'A distinctive brand and its world.',
+    subtitle_fr: 'Une table à imaginer chez soi.', subtitle_en: 'A table made for your space.',
     sector_fr: 'Mobilier sur mesure', sector_en: 'Bespoke furniture',
-    description_fr: 'Maison Charlet crée du mobilier et des aménagements sur mesure dans ses ateliers du Nord de la France. Son site invite à découvrir les collections, les réalisations et le savoir-faire de la maison.',
-    description_en: 'Maison Charlet creates bespoke furniture and interiors in its workshops in northern France. Its website introduces the collections, completed pieces and the craftsmanship behind the brand.' },
+    description_fr: 'Tout commence par un détail, le grain du bois ou la courbe d’un pied. Pour Maison Charlet, nous avons donné la première place aux photos des pièces en situation. Les visiteurs peuvent partir d’un modèle et décrire leur projet sur mesure aux artisans du Nord.',
+    description_en: 'It starts with a detail, from the grain of the wood to the curve of a table leg. We put photographs of Maison Charlet’s furniture in real interiors centre stage. Visitors can choose a piece as a starting point and share their ideas with the craftspeople in northern France.' },
   { slug: 'junaki', title: 'Junaki', url: 'https://junaki.fr/', image: '/media/junaki.webp', category: 'web', position: 2, published: 1,
-    subtitle_fr: 'Une expertise qui traverse les frontières.', subtitle_en: 'Expertise that crosses borders.',
+    subtitle_fr: 'De l’idée au rayon animalerie.', subtitle_en: 'From product idea to pet shop shelf.',
     sector_fr: 'Conseil · Petcare', sector_en: 'Consulting · Petcare',
-    description_fr: 'Junaki accompagne les marques du secteur animalier dans leur stratégie, le développement produit et le sourcing entre l’Europe et l’Asie. Le site présente cette offre de conseil à un public international.',
-    description_en: 'Junaki supports petcare brands with strategy, product development and sourcing between Europe and Asia. The website presents its consulting services to an international audience.' }
+    description_fr: 'Comment lancer une gamme de friandises pour chiens ? Trouver un fabricant en Asie ? Pour Junaki, nous avons conçu un site bilingue où les marques peuvent identifier le savoir-faire qui leur manque, du développement produit à l’emballage, puis contacter le cabinet en français ou en anglais.',
+    description_en: 'Launching a range of dog treats? Looking for a manufacturer in Asia? We designed Junaki’s bilingual website to help pet brands find the expertise they need, from product development to packaging, and contact the team in French or English.' }
 ];
 
 export const copy = {
@@ -90,7 +88,7 @@ export const copy = {
     intro: 'Nous concevons des sites, des logiciels et des applications utiles. Du premier échange à la mise en ligne, la même exigence : faire simple, juste et durable.',
     seeProjects: 'Découvrir nos clients', heroAside: 'La technique au service<br>de votre ambition.',
     selected: 'Une sélection de collaborations', projectsTitle: 'Des clients.<br>Des liens durables.',
-    projectsIntro: 'Des univers différents. Une même attention portée à ce qui rend chaque projet singulier.',
+    projectsIntro: 'Choisir une tenue, imaginer un meuble, lancer une gamme. Découvrez comment nous avons conçu chaque site autour des besoins de ses visiteurs.',
     expertiseLabel: 'Ce que nous faisons', expertiseTitle: 'De la vision<br>à la réalisation.',
     expertiseIntro: 'Les bonnes compétences, au bon moment. Nous vous accompagnons sur l’ensemble de votre projet ou sur un besoin précis.',
     approachLabel: 'L’esprit Thermidor', approachTitle: 'La bonne technologie.<br>La relation en plus.',
@@ -121,7 +119,7 @@ export const copy = {
     intro: 'We build useful websites, software and applications. From our first conversation to launch, one shared ambition: make it simple, thoughtful and lasting.',
     seeProjects: 'Meet our clients', heroAside: 'Technology in service<br>of your ambition.',
     selected: 'Selected collaborations', projectsTitle: 'Our clients.<br>Lasting partnerships.',
-    projectsIntro: 'Different worlds. The same attention to what makes each project distinctive.',
+    projectsIntro: 'Choosing workwear, designing furniture or launching a product range. See how we built each site around what its visitors came to do.',
     expertiseLabel: 'What we do', expertiseTitle: 'From vision<br>to reality.',
     expertiseIntro: 'The right expertise, at the right time. We can support your entire project or help with a specific need.',
     approachLabel: 'The Thermidor approach', approachTitle: 'The right technology.<br>A closer partnership.',

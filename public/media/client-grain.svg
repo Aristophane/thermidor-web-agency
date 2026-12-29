@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none" stroke="#955326" stroke-width="1.6" opacity=".46">
+  <defs>
+    <g id="grain">
+      <path d="M-310 2C-220-64-125 33 0-22S232 9 366-39 510-8 631-42 849-18 1072-50"/>
+      <path d="M-310 13C-210-57-132 61 24-19S213 34 370-23 490 13 646-30 820 9 1072-37"/>
+      <path d="M-310 32C-200-20-85 67 28 1S235 53 375-8 504 43 649-7 885 25 1072-18"/>
+      <path d="M-310 52C-190 1-59 83 26 25S239 71 377 12 510 69 659 16 880 46 1072 12"/>
+    </g>
+  </defs>
+  <g transform="rotate(-23 400 300)">
+    <use href="#grain" y="-80"/><use href="#grain" y="10"/><use href="#grain" y="100"/>
+    <use href="#grain" y="190"/><use href="#grain" y="280"/><use href="#grain" y="370"/>
+    <use href="#grain" y="460"/><use href="#grain" y="550"/><use href="#grain" y="640"/><use href="#grain" y="730"/>
+  </g>
+</svg>

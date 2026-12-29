@@ -1,0 +1,43 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { initialProjects } from '../src/content.js';
+import { agencyApps } from '../src/agency-apps.js';
+import { renderPage } from '../src/views.js';
+
+const baseUrl = 'https://thermidor-agence-web.fr';
+
+test('Client pages pair desktop and phone captures and follow the published order in both languages', () => {
+  const projects = initialProjects.slice().reverse();
+  for (const lang of ['fr', 'en']) {
+    const base = lang === 'fr' ? '/clients' : '/en/clients';
+    const list = renderPage({ page: 'projects', projects, lang, baseUrl });
+    for (const [index, project] of projects.entries()) {
+      assert.ok(list.includes(`href="${base}/${project.slug}"`));
+      assert.ok(list.includes(project['subtitle_' + lang]));
+      const detail = renderPage({ page: 'project', projects, project, lang, baseUrl });
+      const next = projects[(index + 1) % projects.length];
+      assert.ok(detail.includes(`href="${base}/${next.slug}"`));
+      assert.ok(detail.includes(`href="${project.url}"`));
+      assert.ok(detail.includes(project['description_' + lang]));
+      for (const html of [list, detail]) {
+        assert.ok(html.includes(`src="${project.image}?v=2"`));
+        assert.ok(html.includes(`src="/media/${project.slug}-mobile.webp"`));
+      }
+    }
+  }
+});
+
+test('A custom portfolio image never inherits an unrelated mobile screenshot or caption', () => {
+  const project = { ...initialProjects[0], image: '/uploads/custom.webp', title: 'Test <test>' };
+  const page = renderPage({ page: 'project', projects: [project], project, baseUrl });
+  assert.match(page, /src="\/uploads\/custom.webp" alt="Test &lt;test&gt;"/);
+  assert.doesNotMatch(page, /client-phone|Projet suivant/);
+  assert.match(page, /Visiter le site/);
+});
+
+test('Prospecting copy covers general company searches', () => {
+  const app = agencyApps.find(item => item.slug === 'pepeleprospecteur');
+  assert.match(app.description_fr, /entreprises par secteur/);
+  assert.match(app.description_en, /companies by industry/);
+  assert.doesNotMatch(app.description_fr + app.description_en, /site|refonte|redesign/i);
+});

@@ -5,6 +5,12 @@
 .app-keys { --tone: #973d24; --tint: #edc3ad; --drawing: url('/media/app-keys.svg'); }
 .app-pulse { --tone: #734714; --tint: #f1cf8c; --drawing: url('/media/app-pulse.svg'); }
 .app-network { --tone: #24577c; --tint: #c1d9e9; --drawing: url('/media/app-network.svg'); }
+.app-snv { --tone: #17577a; --tint: #b7d9e8; --drawing: url('/media/client-stitch.svg'); }
+.app-maison-charlet { --tone: #864529; --tint: #e8c6a4; --drawing: url('/media/client-grain.svg'); }
+.app-junaki { --tone: #18665f; --tint: #b4dfd4; --drawing: url('/media/client-trail.svg'); }
+.client-listing { margin-inline: var(--gutter); padding-bottom: clamp(48px,6vw,90px); border-bottom: 1px solid var(--line); }
+.client-grid { --column-gap: clamp(20px,2.2vw,32px); }
+.app-maison-charlet .app-pitch h1 { font-size: min(12vw,80px); word-spacing: .06em; }
 .app-art {
   aspect-ratio: 4/3;
   display: grid;
@@ -28,6 +34,17 @@
   background: var(--paper);
   border-radius: 50%;
 }
+.app-art:has(.client-phone) > img:first-child { width: 79%; margin: -5% 7% 0 0; }
+.app-art .client-phone {
+  position: absolute;
+  right: 6%;
+  bottom: 7%;
+  width: 20%;
+  outline: 2px solid #252b2a;
+  border-radius: 8% / 4%;
+  box-shadow: 0 12px 22px -5px #1f201f59;
+}
+.app-art:has(.client-phone) svg { left: 2%; right: auto; bottom: 2%; }
 .app-entry:is(:hover,:focus-visible) img, a.app-art:is(:hover,:focus-visible) img { transform: scale(1.035); }
 .apps-intro, .app-catalogue, .app-links, .app-hero, .apps-intro + .listing-empty { margin-inline: var(--gutter); }
 .apps-intro { padding-block: clamp(36px,5vw,76px) clamp(30px,3.8vw,60px); }
@@ -72,7 +89,7 @@
   transition: background .2s, color .2s;
 }
 .app-entry:is(:hover,:focus-visible) .app-caption > span { color: var(--paper); background: var(--tone); }
-.app-caption h3 { font-size: clamp(30px,8.5cqi,42px); line-height: 1.1; letter-spacing: -.055em; margin: 0 0 8px; }
+.app-caption :is(h2,h3) { font-size: clamp(30px,8.5cqi,42px); line-height: 1.1; letter-spacing: -.055em; margin: 0 0 8px; }
 .app-caption p:last-child { color: var(--muted); margin: 0; font-size: 15px; }
 .app-caption .eyebrow { color: var(--tone); margin-bottom: 10px; }
 .app-links { display: flex; justify-content: space-between; gap: 18px; padding-block: clamp(10px,1.4vw,24px); }
@@ -99,7 +116,7 @@
 .app-pitch .button:hover { background: var(--ink); }
 .app-access { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
 .app-network .app-pitch h1 { font-size: min(9vw,66px); }
-.app-network .app-caption h3 { font-size: min(8.5cqi,42px); }
+.app-network .app-caption :is(h2,h3) { font-size: min(8.5cqi,42px); }
 .app-hero .app-art { cursor: zoom-in; }
 .app-detail .app-downloads { padding-block: clamp(40px,4vw,64px); scroll-margin-top: 0; }
 
@@ -108,13 +125,17 @@
   .app-category.single { grid-column: auto; }
   .app-grid { grid-template-columns: repeat(auto-fit,minmax(28%,1fr)); }
 }
+@media (min-width: 700px) and (max-width: 959px) {
+  .client-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
 @container (max-width: 290px) {
   .app-caption { gap: 8px; }
   .app-caption > span { width: 32px; height: 32px; font-size: 18px; }
-  .app-caption h3 { font-size: clamp(24px,10cqi,29px); }
+  .app-caption :is(h2,h3) { font-size: clamp(24px,10cqi,29px); }
   .app-caption p:last-child { font-size: 14px; }
 }
 @media (min-width: 900px) {
+  .app-maison-charlet .app-pitch h1 { font-size: min(4.65vw,72px); }
   .app-network .app-pitch h1 { font-size: min(3.85vw,55px); }
   .app-hero { grid-template-columns: minmax(0, .84fr) minmax(0,1.16fr); }
   .app-pitch h1 { font-size: min(6.2vw,90px); }
@@ -127,8 +148,8 @@
   .app-links span { display: none; }
   .app-art svg { width: 32px; bottom: 6px; right: 6px; padding: 8px; }
   .app-caption { padding-top: 16px; }
-  .app-art img { width: 82%; }
-  .app-hero .app-art img { width: 79%; }
+  .app-art img:first-child { width: 82%; }
+  .app-hero .app-art img:first-child { width: 79%; }
   .apps-intro h1 { font-size: 10.8vw; }
   .app-pitch h1 { font-size: 14vw; }
   .app-pitch .large-copy { margin-bottom: 20px; }

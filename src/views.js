@@ -1,5 +1,5 @@
 import { appImageUrl, presentationFor } from './agency-apps.js';
-import { copy, paths, services, tempotron } from './content.js';
+import { copy, initialProjects, paths, services, tempotron } from './content.js';
 
 export const escape = (value = '') => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const thermidorIcon = '<svg class="thermidor-icon" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><rect class="thermidor-cap" x="3" y="5" width="26" height="6"/><rect class="thermidor-stem" x="13" y="11" width="6" height="18"/><rect class="thermidor-left" x="3" y="17" width="6" height="12"/><rect class="thermidor-right" x="23" y="17" width="6" height="12"/></svg>';
@@ -41,14 +41,43 @@ function appGroups(apps, lang) {
   return [...groups].sort((a, b) => b[1].length - a[1].length);
 }
 
-function appCard({ app, specialty }, lang, lazy) {
-  const theme = presentationFor(app)?.theme || 'default';
+const clientThemes = {
+  snv: {
+    fr: { action: 'Explorer le catalogue', alt: 'Accueil du site SNV et accès aux collections par métier' },
+    en: { action: 'Browse the catalogue', alt: 'SNV homepage with workwear collections by trade' }
+  },
+  'maison-charlet': {
+    fr: { action: 'Découvrir les meubles', alt: 'Table Olive en bois massif à la une du site Maison Charlet' },
+    en: { action: 'Explore the furniture', alt: 'The solid wood Olive table featured on Maison Charlet’s homepage' }
+  },
+  junaki: {
+    fr: { action: 'Découvrir les services', alt: 'Site de Junaki et accès aux services de conseil pour les marques du secteur animalier' },
+    en: { action: 'Explore the services', alt: 'Junaki homepage introducing its consulting services for pet brands' }
+  }
+};
+
+function portfolioMedia(item, collection, lang) {
+  if (collection === 'apps') {
+    const presentation = presentationFor(item);
+    return { theme: presentation?.theme || 'default', src: appImageUrl(item.image), info: presentation?.[lang] };
+  }
+  // Only pair the original screenshot with its matching phone view.
+  const original = initialProjects.find(p => p.url === item.url && p.image === item.image);
+  if (!original) return { theme: 'default', src: item.image };
+  return {
+    theme: original.slug, src: item.image + '?v=2', info: clientThemes[original.slug]?.[lang],
+    mobile: `<img class="client-phone" src="/media/${original.slug}-mobile.webp" alt="" width="390" height="844" loading="lazy">`
+  };
+}
+
+function portfolioCard({ app, specialty }, lang, lazy, collection = 'apps', heading = 'h3') {
+  const { theme, src, mobile = '' } = portfolioMedia(app, collection, lang);
   const title = escape(app.title);
   return `<article class="app-${theme}">
-    <a class="app-entry" href="${paths[lang].apps}/${escape(app.slug)}" aria-label="${title}">
-      <div class="app-art"><img src="${escape(appImageUrl(app.image))}" alt="" ${imageSize(app.image)} ${lazy ? 'loading="lazy"' : ''}></div>
+    <a class="app-entry" href="${paths[lang][collection]}/${escape(app.slug)}" aria-label="${title}">
+      <div class="app-art"><img src="${escape(src)}" alt="" ${imageSize(app.image)} ${lazy ? 'loading="lazy"' : ''}>${mobile}</div>
       <div class="app-caption"><div>${specialty ? `<p class="eyebrow">${escape(specialty)}</p>` : ''}
-        <h3>${title}</h3><p>${escape(app['subtitle_' + lang])}</p></div><span aria-hidden="true">↗</span>
+        <${heading}>${title}</${heading}><p>${escape(app['subtitle_' + lang])}</p></div><span aria-hidden="true">↗</span>
       </div>
     </a>
   </article>`;
@@ -59,25 +88,27 @@ function appCatalogue(apps, lang) {
   const sections = appGroups(apps, lang).map(([name, entries], index) => `
     <section class="app-category${entries.length === 1 ? ' single' : ''}" aria-labelledby="category-${index}">
       <h2 id="category-${index}">${escape(name)}</h2>
-      <div class="app-grid">${entries.map((entry, n) => appCard(entry, lang, index > 0 || n > 2)).join('')}</div>
+      <div class="app-grid">${entries.map((entry, n) => portfolioCard(entry, lang, index > 0 || n > 2)).join('')}</div>
     </section>`).join('');
   return `<header class="apps-intro"><h1>${c.appsTitle}</h1></header>
     ${sections ? `<div class="app-catalogue">${sections}</div>` : `<p class="listing-empty">${c.appsEmpty}</p>`}`;
 }
 
-function appDetail(app, apps, lang) {
-  const c = copy[lang], fr = lang === 'fr', base = paths[lang].apps;
-  const presentation = presentationFor(app), info = presentation?.[lang];
-  const title = escape(app.title), src = escape(appImageUrl(app.image));
-  const downloads = app.url === tempotron.url.href;
+function portfolioDetail(app, entries, lang, collection) {
+  const c = copy[lang], fr = lang === 'fr', base = paths[lang][collection];
+  const isApp = collection === 'apps';
+  const { theme, info, src, mobile = '' } = portfolioMedia(app, collection, lang);
+  const title = escape(app.title);
+  const downloads = isApp && app.url === tempotron.url.href;
   const action = downloads
     ? `<a class="button" href="#downloads">${info.action}<span aria-hidden="true">↓</span></a>`
-    : `<a class="button" href="${escape(app.url)}" target="_blank" rel="noopener noreferrer">${info?.action || c.appVisit}<span aria-hidden="true">↗</span></a>`;
-  const ordered = appGroups(apps, lang).flatMap(([, entries]) => entries.map(entry => entry.app));
+    : `<a class="button" href="${escape(app.url)}" target="_blank" rel="noopener noreferrer">${info?.action || (isApp ? c.appVisit : c.visit)}<span aria-hidden="true">↗</span></a>`;
+  const ordered = isApp ? appGroups(entries, lang).flatMap(([, group]) => group.map(entry => entry.app)) : entries;
+  const nextLabel = isApp ? (fr ? 'App suivante' : 'Next app') : (fr ? 'Projet suivant' : 'Next project');
   const next = ordered.length > 1 && ordered[(ordered.findIndex(record => record.slug === app.slug) + 1) % ordered.length];
-  return `<article class="app-detail app-${presentation?.theme || 'default'}">
-    <div class="app-links"><a href="${base}">← &nbsp;${c.appBack}</a>
-      ${next ? `<a href="${base}/${escape(next.slug)}"><span>${fr ? 'App suivante' : 'Next app'} &nbsp; / &nbsp; </span>${escape(next.title)} &nbsp;→</a>` : ''}
+  return `<article class="app-detail app-${theme}">
+    <div class="app-links"><a href="${base}">← &nbsp;${isApp ? c.appBack : c.back}</a>
+      ${next ? `<a href="${base}/${escape(next.slug)}"><span>${nextLabel} &nbsp; / &nbsp; </span>${escape(next.title)} &nbsp;→</a>` : ''}
     </div>
     <header class="app-hero">
       <div class="app-pitch">
@@ -87,8 +118,8 @@ function appDetail(app, apps, lang) {
         ${action}
         ${info?.access ? `<p class="app-access">${escape(info.access)}</p>` : ''}
       </div>
-      <a class="app-art" href="${src}" target="_blank" rel="noopener" aria-label="${fr ? 'Agrandir la capture de' : 'Enlarge screenshot of'} ${title}">
-        <img src="${src}" alt="${info?.alt || title}" ${imageSize(app.image)} fetchpriority="high">
+      <a class="app-art" href="${escape(src)}" target="_blank" rel="noopener" aria-label="${fr ? 'Agrandir la capture de' : 'Enlarge screenshot of'} ${title}">
+        <img src="${escape(src)}" alt="${info?.alt || title}" ${imageSize(app.image)} fetchpriority="high">${mobile}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
       </a>
     </header>
@@ -96,14 +127,20 @@ function appDetail(app, apps, lang) {
   </article>`;
 }
 
-function projectCard(p, lang, index) {
-  const collection = 'projects', discover = copy[lang].discover;
-  return `<article class="project-card project-${escape(p.slug)}"><a href="${paths[lang][collection]}/${escape(p.slug)}" class="project-image" aria-label="${escape(discover + ' — ' + p.title)}"><div class="project-topline"><span>${String(index + 1).padStart(2, '0')} / ${escape(p.sector_fr === p.sector_en ? p.sector_fr : p['sector_' + lang])}</span>${thermidorIcon}</div><img src="${escape(p.image)}" alt="${escape(lang === 'fr' ? 'Aperçu de ' + p.title : p.title + ' preview')}" ${imageSize(p.image)} loading="lazy" decoding="async"><span class="project-open">${discover} ${thermidorIcon}</span></a><div class="project-caption"><div><h3><a href="${paths[lang][collection]}/${escape(p.slug)}">${escape(p.title)}</a></h3><p>${escape(p['subtitle_' + lang])}</p></div><span class="project-type">${escape(p['sector_' + lang])}</span></div></article>`;
+function projectGrid(projects, lang, home = false) {
+  if (!projects.length) return `<p class="listing-empty">${lang === 'fr' ? 'De nouveaux projets à découvrir prochainement.' : 'New projects coming soon.'}</p>`;
+  return `<div class="app-grid client-grid">${projects.map((app, index) => portfolioCard(
+    { app, specialty: app['sector_' + lang] }, lang, home || index > 2, 'projects', home ? 'h3' : 'h2'
+  )).join('')}</div>`;
 }
 
-function projectSection(projects, lang, full = false) {
+function projectSection(projects, lang) {
   const c = copy[lang];
-  return `<section class="projects section" id="projets"><div class="section-heading"><div>${label(c.selected)}<h2>${c.projectsTitle}</h2></div><div class="section-heading-side"><p>${c.projectsIntro}</p>${!full ? `<a class="text-link" href="${paths[lang].projects}">${c.allProjects} ${thermidorIcon}</a>` : ''}</div></div><div class="projects-grid">${projects.map((p, i) => projectCard(p, lang, i)).join('') || `<p>${lang === 'fr' ? 'De nouveaux projets à découvrir prochainement.' : 'New projects coming soon.'}</p>`}</div></section>`;
+  return `<section class="projects section" id="projets">
+    <div class="section-heading"><div>${label(c.selected)}<h2>${c.projectsTitle}</h2></div>
+      <div class="section-heading-side"><p>${c.projectsIntro}</p><a class="text-link" href="${paths[lang].projects}">${c.allProjects} ${thermidorIcon}</a></div>
+    </div>${projectGrid(projects, lang, true)}
+  </section>`;
 }
 
 function expertiseSection(lang, full = false) {
@@ -145,7 +182,8 @@ export function renderPage({ lang = 'fr', page = 'home', projects = [], apps = [
   } else if (page === 'projects') {
     title = 'Clients & collaborations — Thermidor';
     description = c.projectsIntro;
-    body = `<header class="page-header">${label(c.selected)}<h1>${c.projectsTitle}</h1><p>${c.projectsIntro}</p></header><section class="section project-listing"><div class="projects-grid">${projects.map((v, n) => projectCard(v, lang, n)).join('')}</div></section>${contactSection(lang, token)}`;
+    body = `<header class="apps-intro"><h1>${lang === 'fr' ? 'Nos' : 'Our'} <em>clients.</em></h1></header>
+      <div class="client-listing">${projectGrid(projects, lang)}</div>${contactSection(lang, token)}`;
   } else if (page === 'apps') {
     title = 'Apps — Thermidor'; description = apps.length ? apps.map(app => app.title).join(' · ') + ' — ' + c.appsLabel : c.appsEmpty;
     body = appCatalogue(apps, lang) + contactSection(lang, token);
@@ -160,12 +198,7 @@ export function renderPage({ lang = 'fr', page = 'home', projects = [], apps = [
   } else if (page === 'project' || page === 'app') {
     title = `${project.title} — ${project['sector_' + lang]} — Thermidor`; description = project['description_' + lang];
     current = `${p[collection]}/${project.slug}`; alternate = `${paths[lang === 'fr' ? 'en' : 'fr'][collection]}/${project.slug}`;
-    if (page === 'app') {
-      body = appDetail(project, apps, lang) + contactSection(lang, token);
-    } else {
-      const action = `<a class="button secondary" href="${escape(project.url)}" target="_blank" rel="noopener noreferrer">${c.visit} ${thermidorIcon}</a>`;
-      body = `<header class="page-header project-header"><a class="text-link" href="${p.projects}">← ${c.back}</a>${label(c.projectSelection)}<h1>${escape(project.title)}<span class="accent">.</span></h1><div class="project-header-bottom"><p>${escape(project['subtitle_' + lang])}</p>${action}</div></header><div class="project-full-image"><img src="${escape(project.image)}" alt="${escape(project.title)}" ${imageSize(project.image)} fetchpriority="high"></div><section class="section detail-columns"><div>${label(project['sector_' + lang])}<h2>${c.projectContext}</h2></div><p class="large-copy preserve-lines">${escape(description)}</p></section>${contactSection(lang, token)}`;
-    }
+    body = portfolioDetail(project, page === 'app' ? apps : projects, lang, collection) + contactSection(lang, token);
   } else if (page === 'about') {
     title = lang === 'fr' ? 'L’agence Thermidor — Votre partenaire digital à Lille' : 'About Thermidor — Your digital partner in France'; description = c.aboutIntro;
     body = `<header class="page-header">${label(c.approachLabel)}<h1>${c.aboutTitle}</h1><p>${c.aboutIntro}</p></header><section class="section about-section"><div class="about-wordmark" aria-hidden="true">thermidor<span>®</span><div>${mark}</div></div><div><h2>${c.approachTitle}</h2><p class="large-copy">${c.approachText}</p><p>${lang === 'fr' ? 'Un besoin ponctuel ou un projet complet : nous adaptons notre intervention à votre organisation. Nous collaborons avec des entreprises de toutes tailles, des indépendants et des agences, à Lille, partout en France et en Europe.' : 'A specific need or an entire project: we adapt our involvement to your organisation. We work with businesses of all sizes, independent professionals and agencies in Lille, throughout France and across Europe.'}</p></div></section>${leaderSection(lang)}<section class="section">${label(lang === 'fr' ? 'Une méthode lisible' : 'A clear process')}${method(lang)}</section>${contactSection(lang, token)}`;
@@ -183,5 +216,5 @@ export function renderPage({ lang = 'fr', page = 'home', projects = [], apps = [
   const jsonLd = [{ '@context': 'https://schema.org', '@type': 'Organization', '@id': `${baseUrl}/#organization`, name: 'Thermidor', url: baseUrl, email: 'contact@thermidor-agence-web.fr', areaServed: ['Lille', 'France', 'Europe'], knowsAbout: ['Web development', 'Software development', 'Mobile applications', 'SEO', 'AI integration', 'Project governance'] }];
   if (page === 'service') jsonLd.push({ '@context': 'https://schema.org', '@type': 'Service', name: service.title[i], description, provider: { '@id': `${baseUrl}/#organization` }, areaServed: ['France', 'Europe'], url: baseUrl + current });
   if (page !== 'home' && page !== '404') jsonLd.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: lang === 'fr' ? 'Accueil' : 'Home', item: baseUrl + p.home }, { '@type': 'ListItem', position: 2, name: title.split(' — ')[0], item: baseUrl + current }] });
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="theme-color" content="#f7f7f2">${page === '404' ? '<meta name="robots" content="noindex">' : ''}<link rel="canonical" href="${baseUrl + current}"><link rel="alternate" hreflang="${lang}" href="${baseUrl + current}"><link rel="alternate" hreflang="${lang === 'fr' ? 'en' : 'fr'}" href="${baseUrl + alternate}"><link rel="alternate" hreflang="x-default" href="${baseUrl + (lang === 'fr' ? current : alternate)}"><meta property="og:type" content="website"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${baseUrl + current}"><meta property="og:locale" content="${lang === 'fr' ? 'fr_FR' : 'en_GB'}"><meta property="og:image" content="${baseUrl}/media/social.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"><link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css?v=9">${collection === 'apps' ? '<link rel="stylesheet" href="/apps.css?v=3">' : ''}<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script><script src="/site.js?v=2" defer></script></head><body><a class="skip-link" href="#main">${lang === 'fr' ? 'Aller au contenu' : 'Skip to content'}</a><header class="site-header"><a class="brand" href="${p.home}" aria-label="Thermidor — ${lang === 'fr' ? 'Accueil' : 'Home'}">${mark}<span>thermidor<span class="brand-period">.</span></span></a><nav class="desktop-nav" aria-label="${lang === 'fr' ? 'Navigation principale' : 'Main navigation'}">${navigation.map((key, n) => `<a href="${p[key]}"${isCurrent(key) ? ' aria-current="page"' : ''}>${c.nav[n]}</a>`).join('')}</nav><div class="header-actions"><a class="language" href="${alternate}" lang="${lang === 'fr' ? 'en' : 'fr'}" aria-label="${lang === 'fr' ? 'Read this page in English' : 'Lire cette page en français'}"><span class="${lang === 'fr' ? 'active' : ''}">FR</span><span class="lang-divider">/</span><span class="${lang === 'en' ? 'active' : ''}">EN</span></a><a class="header-contact" href="${p.contact}">${lang === 'fr' ? 'Un projet ?' : 'A project?'} ${thermidorIcon}</a><button class="menu-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="${c.menu}">${menuIcon}</button></div></header><nav class="mobile-nav" id="mobile-nav" aria-label="${lang === 'fr' ? 'Navigation mobile' : 'Mobile navigation'}" hidden>${[...navigation, 'contact'].map((key, n) => `<a href="${p[key]}"${isCurrent(key) ? ' aria-current="page"' : ''}>${c.nav[n] || c.contact} ${thermidorIcon}</a>`).join('')}</nav><main id="main">${body}</main><footer class="site-footer"><div class="footer-top"><a class="brand" href="${p.home}">${mark}<span>thermidor.</span></a><p>${c.footer}</p><div><a href="${p.services}">${c.nav[0]}</a><a href="${p.projects}">${c.nav[1]}</a><a href="${p.apps}">${c.nav[2]}</a><a href="${p.about}">${c.nav[3]}</a><a href="${p.contact}">Contact</a></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} Thermidor. ${c.rights}</span><span>${c.location}</span><div><a href="${p.legal}">${c.legal}</a><a href="${p.privacy}">${c.privacy}</a><a href="#top" data-back-top aria-label="${lang === 'fr' ? 'Retour en haut' : 'Back to top'}">↑</a></div></div></footer></body></html>`;
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="theme-color" content="#f7f7f2">${page === '404' ? '<meta name="robots" content="noindex">' : ''}<link rel="canonical" href="${baseUrl + current}"><link rel="alternate" hreflang="${lang}" href="${baseUrl + current}"><link rel="alternate" hreflang="${lang === 'fr' ? 'en' : 'fr'}" href="${baseUrl + alternate}"><link rel="alternate" hreflang="x-default" href="${baseUrl + (lang === 'fr' ? current : alternate)}"><meta property="og:type" content="website"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${baseUrl + current}"><meta property="og:locale" content="${lang === 'fr' ? 'fr_FR' : 'en_GB'}"><meta property="og:image" content="${baseUrl}/media/social.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"><link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css?v=9">${['home', 'projects', 'project', 'apps', 'app'].includes(page) ? '<link rel="stylesheet" href="/apps.css?v=4">' : ''}<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script><script src="/site.js?v=2" defer></script></head><body><a class="skip-link" href="#main">${lang === 'fr' ? 'Aller au contenu' : 'Skip to content'}</a><header class="site-header"><a class="brand" href="${p.home}" aria-label="Thermidor — ${lang === 'fr' ? 'Accueil' : 'Home'}">${mark}<span>thermidor<span class="brand-period">.</span></span></a><nav class="desktop-nav" aria-label="${lang === 'fr' ? 'Navigation principale' : 'Main navigation'}">${navigation.map((key, n) => `<a href="${p[key]}"${isCurrent(key) ? ' aria-current="page"' : ''}>${c.nav[n]}</a>`).join('')}</nav><div class="header-actions"><a class="language" href="${alternate}" lang="${lang === 'fr' ? 'en' : 'fr'}" aria-label="${lang === 'fr' ? 'Read this page in English' : 'Lire cette page en français'}"><span class="${lang === 'fr' ? 'active' : ''}">FR</span><span class="lang-divider">/</span><span class="${lang === 'en' ? 'active' : ''}">EN</span></a><a class="header-contact" href="${p.contact}">${lang === 'fr' ? 'Un projet ?' : 'A project?'} ${thermidorIcon}</a><button class="menu-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="${c.menu}">${menuIcon}</button></div></header><nav class="mobile-nav" id="mobile-nav" aria-label="${lang === 'fr' ? 'Navigation mobile' : 'Mobile navigation'}" hidden>${[...navigation, 'contact'].map((key, n) => `<a href="${p[key]}"${isCurrent(key) ? ' aria-current="page"' : ''}>${c.nav[n] || c.contact} ${thermidorIcon}</a>`).join('')}</nav><main id="main">${body}</main><footer class="site-footer"><div class="footer-top"><a class="brand" href="${p.home}">${mark}<span>thermidor.</span></a><p>${c.footer}</p><div><a href="${p.services}">${c.nav[0]}</a><a href="${p.projects}">${c.nav[1]}</a><a href="${p.apps}">${c.nav[2]}</a><a href="${p.about}">${c.nav[3]}</a><a href="${p.contact}">Contact</a></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} Thermidor. ${c.rights}</span><span>${c.location}</span><div><a href="${p.legal}">${c.legal}</a><a href="${p.privacy}">${c.privacy}</a><a href="#top" data-back-top aria-label="${lang === 'fr' ? 'Retour en haut' : 'Back to top'}">↑</a></div></div></footer></body></html>`;
 }

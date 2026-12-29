@@ -41,10 +41,10 @@ export const agencyApps = [
     slug: 'pepeleprospecteur', title: 'PepeLeProspecteur',
     url: 'https://prospection.thermidor-agence-web.fr/', image: '/media/prospection.webp',
     sector_fr: 'Prospection · Suivi commercial', sector_en: 'Prospecting · Sales follow-up',
-    subtitle_fr: 'Qui contacter en priorité ?',
-    subtitle_en: 'Who should you reach out to first?',
-    description_fr: 'Quels commerces près de chez vous ont besoin d’un premier site ou d’une refonte ? Choisissez un métier et une zone géographique pour repérer les entreprises sur la carte. Comparez les évaluations de leurs sites, sélectionnez vos prospects et planifiez vos relances.',
-    description_en: 'Which businesses near you could use a first website or a redesign? Pick a trade and a location to see companies on the map. Compare website ratings, shortlist prospects and plan your follow-ups.'
+    subtitle_fr: 'Trouvez vos prochains clients.',
+    subtitle_en: 'Find your next customers.',
+    description_fr: 'Recherchez des entreprises par secteur d’activité, zone géographique et taille. Repérez-les sur la carte, consultez les coordonnées disponibles et créez votre liste de prospects. Gardez une trace de vos échanges et planifiez vos relances au même endroit.',
+    description_en: 'Find companies by industry, location and size. See them on a map, check available contact details and build a shortlist of sales leads. Track conversations and schedule follow-ups in the same place.'
   }
 ];
 
