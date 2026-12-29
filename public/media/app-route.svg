@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <path id="line" d="M-120 420C16 466 120 400 124 283S44 66 247 45S522 37 552-133"/>
+    <g id="hill" stroke="#28664e" stroke-opacity=".35" stroke-width="1.25">
+      <use href="#line"/><use href="#line" x="-14" y="-13"/><use href="#line" x="-28" y="-26"/>
+      <use href="#line" x="-42" y="-39"/><use href="#line" x="-56" y="-52"/><use href="#line" x="-70" y="-65"/>
+      <use href="#line" x="-84" y="-78"/><use href="#line" x="-98" y="-91"/><use href="#line" x="-112" y="-104"/>
+    </g>
+  </defs>
+  <use href="#hill"/><use href="#hill" transform="rotate(180 400 300)"/>
+  <path d="M-35 560C172 662 121 443 205 445L574 181C740 199 656-12 821 45" stroke="#276248" stroke-width="3" stroke-dasharray="7 7"/>
+  <g fill="#eaf3c7" stroke="#276248" stroke-width="5"><circle cx="76" cy="567" r="9"/><circle cx="720" cy="57" r="9"/></g>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <pattern id="ticks" width="40" height="60" patternUnits="userSpaceOnUse">
+      <path d="M1 0v52M11 0v22M21 0v32M31 0v22" stroke="#65451a" stroke-width="2"/>
+    </pattern>
+    <path id="wave" d="M-2 0v30-60M10 0v51-102M22 0v95-190M34 0v63-126M46 0v37-74M58 0v78-156M70 0v154-308M82 0v121-242M94 0v71-142M106 0v36-72" stroke="#845420" stroke-linecap="round" stroke-width="5"/>
+  </defs>
+  <g opacity=".6"><path d="M0 0h800v60H0z" fill="url(#ticks)"/><path d="M0 0h800v60H0z" fill="url(#ticks)" transform="rotate(180 400 300)"/>
+  <use href="#wave" y="300"/><use href="#wave" transform="rotate(180 400 300) translate(0 300)"/></g>
+</svg>

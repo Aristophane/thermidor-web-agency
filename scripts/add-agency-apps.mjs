@@ -1,14 +1,21 @@
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { tempotron } from '../src/content.js';
 import { createStore } from '../src/store.js';
+import { agencyApps } from '../src/agency-apps.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const apps = [
+// Snapshot for the opt-in copy migration. Skip any customised record.
+const previous = [
   {
-    slug: 'kandiskey', title: 'Kandiskey',
-    url: 'https://kandiskey.thermidor-agence-web.fr/tooltovisualisemusic.html',
-    image: '/media/kandiskey.webp', category: 'web', published: 1,
+    slug: 'lebarril-trouvez-le-carburant-le-moins-cher',
+    sector_fr: 'Mobilité / Comparateur de prix des carburants', sector_en: 'Mobility / Fuel price comparison',
+    subtitle_fr: 'Comparez les prix des carburants en France, près de vous ou sur votre trajet.',
+    subtitle_en: 'Compare fuel prices in France, near you or along your route.',
+    description_fr: 'LeBarril compare les prix des carburants en France, près de vous ou sur votre trajet, à partir des données publiques officielles. Consultez les stations sur une carte, comparez les détours estimés et enregistrez vos favoris.',
+    description_en: 'LeBarril compares fuel prices in France, near you or along your route, using official public data. View stations on a map, compare estimated detours and save your favourites.'
+  },
+  {
+    slug: 'kandiskey',
     sector_fr: 'Musique · Visualisation', sector_en: 'Music · Visualisation',
     subtitle_fr: 'Voir la musique, explorer les sons.',
     subtitle_en: 'See music, explore sound.',
@@ -16,9 +23,7 @@ const apps = [
     description_en: 'Kandiskey is an interactive music workspace for visualising scales, intervals and chords. Explore modes and tuning systems, find notes on a guitar fretboard and compose with the sequencer and drum machine. The mixer and its effects let you shape sound directly in your browser.'
   },
   {
-    slug: 'chords', title: 'Chords',
-    url: 'https://chords.thermidor-agence-web.fr/',
-    image: '/media/chords.webp', category: 'web', published: 1,
+    slug: 'chords',
     sector_fr: 'Musique · Accords', sector_en: 'Music · Chords',
     subtitle_fr: 'Comprendre et jouer vos accords.',
     subtitle_en: 'Understand and play your chords.',
@@ -26,8 +31,7 @@ const apps = [
     description_en: 'Chords, presented in the app as ChordsMaster, is a workspace for exploring guitar and piano chords. Select notes to identify a chord, see its composition on both instruments, transpose it and listen to it. Alternative tunings and a chord notebook support practice and composition.'
   },
   {
-    slug: 'tempotron', title: 'Tempotron',
-    url: tempotron.url.href, image: tempotron.image, category: 'web', published: 1,
+    slug: 'tempotron',
     sector_fr: 'Musique · Tempo', sector_en: 'Music · Tempo',
     subtitle_fr: 'Trouver le tempo d’un morceau.',
     subtitle_en: 'Find the tempo of a track.',
@@ -41,13 +45,25 @@ try {
   store.db.exec('BEGIN IMMEDIATE');
   const existing = store.apps.all();
   let position = existing.reduce((max, app) => Math.max(max, app.position), -1) + 1;
-  for (const app of apps) {
+  for (const app of agencyApps) {
+    if (process.argv.includes('--refresh-copy')) {
+      const record = existing.find(row => row.slug === app.slug && row.url === app.url);
+      const old = previous.find(row => row.slug === app.slug);
+      const fields = ['sector_fr', 'sector_en', 'subtitle_fr', 'subtitle_en', 'description_fr', 'description_en'];
+      if (record?.published && old && fields.every(key => old[key] === record[key])) {
+        store.apps.save({ ...record, ...Object.fromEntries(fields.map(key => [key, app[key]])) }, record.id);
+        console.log(app.title, '— textes mis à jour.');
+      } else {
+        console.log(app.title, '— aucune modification.');
+      }
+      continue;
+    }
     // Include drafts: rerunning the import must preserve administrative changes.
     if (existing.some(record => record.slug === app.slug || record.url === app.url)) {
       console.log(`${app.title} : déjà présente, fiche conservée.`);
       continue;
     }
-    store.apps.save({ ...app, position: Math.min(position++, 9999) });
+    store.apps.save({ ...app, category: 'web', published: 1, position: Math.min(position++, 9999) });
     console.log(`${app.title} : ajoutée et publiée.`);
   }
   store.db.exec('COMMIT');

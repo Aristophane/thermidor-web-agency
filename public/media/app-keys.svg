@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <pattern id="strings" width="118" height="180" patternUnits="userSpaceOnUse">
+      <path d="M0 0h118M0 30h118M0 60h118M0 90h118M0 120h118M0 150h118M0 180h118M1 0v180" stroke="#994128" stroke-width="1.4" opacity=".4"/>
+    </pattern>
+  </defs>
+  <g transform="rotate(-22 400 300)">
+    <path fill="url(#strings)" d="M-200-200H1000V800H-200z"/>
+    <g fill="#ae4c31"><circle cx="177" cy="-30" r="13"/><circle cx="59" cy="0" r="13"/><circle cx="649" cy="690" r="13"/><circle cx="767" cy="630" r="13"/></g>
+    <g fill="#fef0d3"><circle cx="295" cy="0" r="13"/><circle cx="531" cy="630" r="13"/></g>
+  </g>
+</svg>

@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createApp, validateProject } from '../src/server.js';
 import { tempotron } from '../src/content.js';
+import { agencyApps, presentationFor } from '../src/agency-apps.js';
 import { createStore } from '../src/store.js';
 import { hashPassword } from '../src/security.js';
 
@@ -147,6 +148,37 @@ test('Tempotron import serves four local downloads in both languages and keeps a
     imported?.close();
     rmSync(directory, { recursive: true, force: true });
   }
+});
+
+test('App pages use editable bilingual copy, contextual actions and only published neighbours', async () => {
+  const demo = createStore(':memory:');
+  const { app } = createApp({ store: demo, env: { NODE_ENV: 'test', BASE_URL: origin } });
+  const listener = app.listen(0, '127.0.0.1');
+  await once(listener, 'listening');
+  const host = 'http://127.0.0.1:' + listener.address().port;
+  try {
+    agencyApps.forEach((entry, position) => demo.apps.save(validateProject({ ...entry, position, published: 1 }, '.')));
+    demo.apps.save({ ...demo.apps.all()[0], slug: 'unreleased-app', published: 0 });
+    for (const lang of ['fr', 'en']) {
+      const path = host + (lang === 'fr' ? '/apps' : '/en/apps');
+      const list = await (await fetch(path)).text();
+      assert.doesNotMatch(list, /unreleased-app/);
+      for (const entry of agencyApps) {
+        assert.ok(list.includes(entry['subtitle_' + lang]));
+        const detail = await (await fetch(path + '/' + entry.slug)).text();
+        const presentation = presentationFor(entry)[lang];
+        assert.ok(detail.includes(entry['description_' + lang]));
+        assert.ok(detail.includes(presentation.action));
+        assert.doesNotMatch(detail, /app-example|name="example"|À vous de jouer|Try it out/);
+        assert.doesNotMatch(detail, /unreleased-app/);
+      }
+    }
+    const first = demo.apps.all()[0];
+    demo.apps.save({ ...first, description_fr: 'Une description personnalisée' }, first.id);
+    const html = await (await fetch(host + '/apps/' + first.slug)).text();
+    assert.match(html, /Une description personnalisée/);
+    assert.ok(!html.includes(first.description_fr));
+  } finally { listener.close(); demo.close(); }
 });
 
 test('An existing database gains Apps without reseeding or changing clients, and both collections persist', () => {
