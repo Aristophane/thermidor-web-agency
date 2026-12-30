@@ -45,10 +45,44 @@ export const agencyApps = [
     subtitle_en: 'Find your next customers.',
     description_fr: 'Recherchez des entreprises par secteur d’activité, zone géographique et taille. Repérez-les sur la carte, consultez les coordonnées disponibles et créez votre liste de prospects. Gardez une trace de vos échanges et planifiez vos relances au même endroit.',
     description_en: 'Find companies by industry, location and size. See them on a map, check available contact details and build a shortlist of sales leads. Track conversations and schedule follow-ups in the same place.'
+  },
+  {
+    slug: 'romy', title: 'Romy',
+    url: 'https://thermidor-agence-web.fr/apps/romy', image: '/media/romy.webp',
+    sector_fr: 'Ressources humaines · Gestion des congés', sector_en: 'Human resources · Leave management',
+    subtitle_fr: 'Les congés de chacun, le planning de tous.',
+    subtitle_en: 'Individual time off. One shared calendar.',
+    description_fr: 'Nous avons conçu Romy pour SNV. Sur ordinateur ou sur téléphone, chacun peut consulter son solde et poser ses congés ou ses RTT. Les managers vérifient qui sera là avant de valider. Les soldes se mettent à jour automatiquement.',
+    description_en: 'On a computer or phone, employees can check their balance and request time off. We built Romy for SNV so managers can see who’s in before approving a request. Leave balances update automatically.'
   }
 ];
 
+// A release may run more than once. Keep existing drafts and respect later deletions.
+export function publishRomyOnce({ db, apps }) {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const firstRun = db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('romy-seeded', '1')").run();
+    if (firstRun.changes) {
+      const romy = agencyApps.find(app => app.slug === 'romy');
+      const existing = apps.all();
+      if (!existing.some(app => app.slug === romy.slug || app.url === romy.url)) {
+        const position = existing.reduce((next, app) => Math.max(next, app.position + 1), 0);
+        apps.save({ ...romy, category: 'web', position: Math.min(position, 9999), published: 1 });
+      }
+    }
+    db.exec('COMMIT');
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
+}
+
 export const presentations = {
+  Romy: {
+    theme: 'romy',
+    fr: { action: 'Déployer Romy dans mon entreprise', alt: 'Planning des absences dans Romy et solde de congés sur mobile, avec des données fictives' },
+    en: { action: 'Bring Romy to my company', alt: 'Romy team calendar and mobile leave balance with fictional data' }
+  },
   LeBarril: {
     theme: 'route',
     fr: { action: 'Comparer les stations', alt: 'Carte des stations et prix au litre autour de Paris' },

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <pattern id="grid" width="82" height="74" x="30" y="46" patternUnits="userSpaceOnUse">
+      <path d="M82 0H0V74" stroke="#286992" stroke-width="1.5" opacity=".23"/>
+    </pattern>
+    <pattern id="stripe" width="8" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 8 8 0" stroke="#146a91" opacity=".32"/>
+    </pattern>
+  </defs>
+  <path fill="url(#grid)" d="M0 0h800v600H0z"/>
+  <g fill="#5bb2d4" fill-opacity=".4">
+    <rect x="-32" y="57" width="213" height="48" rx="9"/>
+    <rect x="534" y="501" width="326" height="48" rx="9"/>
+  </g>
+  <rect x="205" y="501" width="235" height="48" rx="9" stroke="#317fa7" stroke-opacity=".5" fill="url(#stripe)"/>
+  <path d="M-25 556C83 555 99 481 42 478S30 590 175 555M338 -14C388 109 572 98 585 44C598 -10 461 91 685 83" stroke="#1b628c" stroke-width="2.5" stroke-dasharray="6 8" stroke-linecap="round"/>
+  <g transform="translate(689 69) rotate(-17)">
+    <path d="M0 0 78 -15 26 33 23 12Z" fill="#186599"/>
+    <path d="M23 12 78 -15 30 18 26 33Z" fill="#80c2e6"/>
+    <path d="M30 18 78 -15 57 42Z" fill="#1e78b0"/>
+  </g>
+</svg>
