@@ -39,11 +39,22 @@ export function createStore(filename) {
     };
   }
   const clients = collection('projects'), apps = collection('apps');
-  if (!db.prepare("SELECT value FROM settings WHERE key = 'seeded'").get()) {
-    db.exec('BEGIN');
-    try { for (const p of initialProjects) clients.save(p); db.prepare('INSERT INTO settings VALUES (?, ?)').run('seeded', '1'); db.exec('COMMIT'); }
-    catch (error) { db.exec('ROLLBACK'); throw error; }
-  }
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const markOnce = db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES (?, '1')");
+    if (markOnce.run('seeded').changes) {
+      for (const p of initialProjects) clients.save(p);
+    }
+    // Include existing installations once, respecting drafts and later deletions.
+    if (markOnce.run('client:boillot-and-co').changes) {
+      const client = initialProjects.find(p => p.slug === 'boillot-and-co');
+      const existing = clients.all();
+      if (!existing.some(p => p.slug === client.slug || p.url === client.url || p.title.toLowerCase() === client.title.toLowerCase())) {
+        clients.save({ ...client, position: Math.min(9999, (existing.at(-1)?.position ?? -1) + 1) });
+      }
+    }
+    db.exec('COMMIT');
+  } catch (error) { db.exec('ROLLBACK'); throw error; }
   return {
     db,
     ...clients,

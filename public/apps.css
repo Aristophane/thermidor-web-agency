@@ -8,6 +8,7 @@
 .app-snv { --tone: #17577a; --tint: #b7d9e8; --drawing: url('/media/client-stitch.svg'); }
 .app-maison-charlet { --tone: #864529; --tint: #e8c6a4; --drawing: url('/media/client-grain.svg'); }
 .app-junaki { --tone: #18665f; --tint: #b4dfd4; --drawing: url('/media/client-trail.svg'); }
+.app-boillot-and-co { --tone: #174eae; --tint: #c4d9fc; --drawing: url('/media/client-calendar.svg'); }
 .client-listing { margin-inline: var(--gutter); padding-bottom: clamp(48px,6vw,90px); border-bottom: 1px solid var(--line); }
 .client-grid { --column-gap: clamp(20px,2.2vw,32px); }
 .app-maison-charlet .app-pitch h1 { font-size: min(12vw,80px); word-spacing: .06em; }
@@ -124,6 +125,10 @@
   .app-catalogue { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .app-category.single { grid-column: auto; }
   .app-grid { grid-template-columns: repeat(auto-fit,minmax(28%,1fr)); }
+  .client-grid:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (min-width: 1240px) {
+  .client-grid:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4,minmax(0,1fr)); }
 }
 @media (min-width: 1000px) {
   .app-catalogue.thirds { grid-template-columns: repeat(3,minmax(0,1fr)); }

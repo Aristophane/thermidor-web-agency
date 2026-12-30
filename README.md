@@ -24,7 +24,7 @@ Utiliser le serveur Node pour consulter le site : l’administration, les pages 
 
 Les pages et expertises FR/EN sont définies dans `src/content.js`, les templates dans `src/views.js`, le style dans `public/style.css`.
 
-Les trois références initiales sont SNV, Maison Charlet et Junaki. Leurs visuels sont de vraies captures des sites fournis, converties en WebP et hébergées localement. Les descriptions présentent leurs activités ; aucun résultat chiffré, témoignage, date de réalisation ou détail d’intervention non confirmé n’a été inventé.
+Les quatre références initiales sont SNV, Maison Charlet, Junaki et Boillot & Co. Leurs visuels sont des captures sur ordinateur et mobile, converties en WebP et hébergées localement. La fiche Boillot & Co présente le service de prise de rendez-vous sans lien vers le formulaire de réservation. Sur une base existante, la mise à jour ajoute cette fiche une seule fois au démarrage si elle est absente. Une suppression ou une dépublication ultérieure dans l’administration est conservée.
 
 Les clients sont initialisés une seule fois dans `data/thermidor.sqlite`. Les modifier ensuite dans l’administration, pas dans les données de départ. Les onglets **Clients** (`/admin/clients`) et **Apps** (`/admin/apps`) permettent chacun de créer, modifier, ordonner, publier/dépublier et supprimer leurs fiches. Les champs français et anglais sont obligatoires. L’image importée est validée, débarrassée de ses métadonnées et convertie en WebP ; maximum 8 Mo et 40 mégapixels en entrée.
 

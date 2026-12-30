@@ -75,7 +75,7 @@ try {
     const health = await (await fetch('http://127.0.0.1:3000/healthz')).json(); assert.equal(health.status, 'ok');
     for (const path of ['/app/.env', '/app/.local', '/app/artifacts', '/app/node_modules/@playwright/test']) assert.equal(existsSync(path), false, path);
     const db = new DatabaseSync('/app/data/thermidor.sqlite');
-    assert.equal(db.prepare('SELECT COUNT(*) AS count FROM projects').get().count, 3);
+    assert.equal(db.prepare('SELECT COUNT(*) AS count FROM projects').get().count, 4);
     db.exec("CREATE TABLE docker_smoke (value TEXT); INSERT INTO docker_smoke VALUES ('persisted');"); db.close();
     await sharp({create:{width:64,height:64,channels:3,background:'#64743e'}}).webp().toFile('/app/public/uploads/check.webp');
     assert.equal((await fetch('http://127.0.0.1:3000/uploads/check.webp')).status, 200);
@@ -89,7 +89,7 @@ try {
     import sharp from 'sharp';
     const db = new DatabaseSync('/app/data/thermidor.sqlite');
     assert.equal(db.prepare('SELECT value FROM docker_smoke').get().value, 'persisted');
-    assert.equal(db.prepare('SELECT COUNT(*) AS count FROM projects').get().count, 3); db.close();
+    assert.equal(db.prepare('SELECT COUNT(*) AS count FROM projects').get().count, 4); db.close();
     assert.equal((await sharp('/app/public/uploads/check.webp').metadata()).format, 'webp');
     assert.equal((await fetch('http://127.0.0.1:3000/uploads/check.webp')).status, 200);
   `);

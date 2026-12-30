@@ -145,7 +145,12 @@ export const initialProjects = [
     subtitle_fr: 'De l’idée au rayon animalerie.', subtitle_en: 'From product idea to pet shop shelf.',
     sector_fr: 'Conseil · Petcare', sector_en: 'Consulting · Petcare',
     description_fr: 'Comment lancer une gamme de friandises pour chiens ? Trouver un fabricant en Asie ? Pour Junaki, nous avons conçu un site bilingue où les marques peuvent identifier le savoir-faire qui leur manque, du développement produit à l’emballage, puis contacter le cabinet en français ou en anglais.',
-    description_en: 'Launching a range of dog treats? Looking for a manufacturer in Asia? We designed Junaki’s bilingual website to help pet brands find the expertise they need, from product development to packaging, and contact the team in French or English.' }
+    description_en: 'Launching a range of dog treats? Looking for a manufacturer in Asia? We designed Junaki’s bilingual website to help pet brands find the expertise they need, from product development to packaging, and contact the team in French or English.' },
+  { slug: 'boillot-and-co', title: 'Boillot & Co', url: 'https://rdv.boillotandco.fr/', image: '/media/boillot-and-co.webp', category: 'web', position: 3, published: 1,
+    subtitle_fr: 'Prendre rendez-vous en ligne.', subtitle_en: 'Book a visit online.',
+    sector_fr: 'Maintenance immobilière', sector_en: 'Property maintenance',
+    description_fr: 'Quand le technicien peut-il passer ? Pour Boillot & Co, nous avons conçu un service de prise de rendez-vous en ligne. Les locataires retrouvent les interventions à planifier avec leur numéro de téléphone et leur code postal. Ils choisissent ensuite un créneau disponible et confirment le rendez-vous.',
+    description_en: 'When can the technician come round? We built an online booking service for Boillot & Co. Tenants enter their phone number and postcode to find repairs that need scheduling, choose an available time slot and confirm the visit.' }
 ];
 
 export const copy = {
@@ -160,7 +165,7 @@ export const copy = {
     intro: 'Nous concevons des sites, des logiciels et des applications utiles. Du premier échange à la mise en ligne, la même exigence : faire simple, juste et durable.',
     seeProjects: 'Découvrir nos clients', heroAside: 'La technique au service<br>de votre ambition.',
     selected: 'Une sélection de collaborations', projectsTitle: 'Des clients.<br>Des liens durables.',
-    projectsIntro: 'Choisir une tenue, imaginer un meuble, lancer une gamme. Découvrez comment nous avons conçu chaque site autour des besoins de ses visiteurs.',
+    projectsIntro: 'Choisir une tenue, imaginer un meuble, lancer une gamme ou prendre rendez-vous. Découvrez comment nous avons conçu chaque site autour des besoins de ses visiteurs.',
     expertiseLabel: 'Ce que nous faisons', expertiseTitle: 'Nos <em>expertises.</em>',
     expertiseIntro: 'Attirer de nouveaux clients, simplifier le travail de vos équipes ou préparer un lancement. Par où souhaitez-vous commencer ?',
     approachLabel: 'L’esprit Thermidor', approachTitle: 'La bonne technologie.<br>La relation en plus.',
@@ -191,7 +196,7 @@ export const copy = {
     intro: 'We build useful websites, software and applications. From our first conversation to launch, one shared ambition: make it simple, thoughtful and lasting.',
     seeProjects: 'Meet our clients', heroAside: 'Technology in service<br>of your ambition.',
     selected: 'Selected collaborations', projectsTitle: 'Our clients.<br>Lasting partnerships.',
-    projectsIntro: 'Choosing workwear, designing furniture or launching a product range. See how we built each site around what its visitors came to do.',
+    projectsIntro: 'Choosing workwear, designing furniture, launching a product range or booking a visit. See how we built each site around what its visitors came to do.',
     expertiseLabel: 'What we do', expertiseTitle: 'Our <em>expertise.</em>',
     expertiseIntro: 'Reach new customers, make everyday work easier or get ready for launch. Where would you like to start?',
     approachLabel: 'The Thermidor approach', approachTitle: 'The right technology.<br>A closer partnership.',

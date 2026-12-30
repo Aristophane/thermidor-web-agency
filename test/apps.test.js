@@ -281,7 +281,7 @@ test('An existing database gains Apps without reseeding or changing clients, and
     const originalClients = persistent.all();
     // Reproduce the pre-Apps database schema.
     persistent.db.exec('DROP TABLE apps'); persistent.close(); persistent = createStore(filename);
-    assert.deepEqual(persistent.all(), originalClients); assert.equal(persistent.all().length, 3); assert.equal(persistent.apps.all().length, 0);
+    assert.deepEqual(persistent.all(), originalClients); assert.equal(persistent.apps.all().length, 0);
     persistent.apps.save({ ...client, title: 'Persisted app', position: 2 });
     persistent.apps.save({ ...client, slug: 'first-app', title: 'First app', position: 1 });
     persistent.close(); persistent = createStore(filename);

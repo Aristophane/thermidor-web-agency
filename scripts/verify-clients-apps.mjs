@@ -82,7 +82,7 @@ try {
   page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', { name: 'Supprimer App de démonstration' }).click();
   await page.waitForURL(base + '/admin/apps?saved=1');
-  assert.equal(store.apps.all().length, 0); assert.equal(store.all().length, 3);
+  assert.equal(store.apps.all().length, 0); assert.equal(store.all().length, 4);
   assert.deepEqual(errors, []);
   console.log('Browser checks passed: navigation at 6 widths, app editor/upload/publishing/deletion, language switch, accessibility, no JS errors.');
 } finally { await browser?.close(); await new Promise(resolve => server.close(resolve)); store.close(); }
