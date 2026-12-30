@@ -179,11 +179,15 @@ test('App pages use editable bilingual copy, contextual actions and only publish
         const presentation = presentationFor(entry)[lang];
         assert.ok(detail.includes(entry['description_' + lang]));
         assert.ok(detail.includes(presentation.action));
+        const destination = ['pepeleprospecteur', 'romy'].includes(entry.slug) ? links[index] + '/demo'
+          : entry.slug === 'tempotron' ? '#downloads' : entry.url;
+        assert.ok(detail.includes(`<a class="app-art" href="${destination}"`), entry.slug);
+        assert.ok(detail.includes(`<a class="button" href="${destination}"`));
         if (['chords', 'pepeleprospecteur'].includes(entry.slug)) {
           const currentImage = entry.image + '?v=2';
           assert.ok(list.includes(`src="${currentImage}"`));
           assert.ok(detail.includes(`src="${currentImage}"`));
-          assert.ok(detail.includes(`href="${currentImage}"`));
+          assert.ok(!detail.includes(`href="${currentImage}"`));
         }
         if (entry.slug === 'pepeleprospecteur') {
           assert.doesNotMatch(detail, /prospection\.thermidor-agence-web\.fr|Se connecter|Sign in/);

@@ -26,12 +26,15 @@
   box-shadow: 0 16px 30px -12px #24221b45, 0 3px 7px #24221b20;
   transition: transform .4s cubic-bezier(.22,1,.36,1);
 }
-.app-art svg {
+.app-art > span {
   position: absolute;
   bottom: 12px;
   right: 12px;
+  display: grid;
+  place-items: center;
   width: 38px;
-  padding: 10px;
+  aspect-ratio: 1;
+  font-size: 20px;
   background: var(--paper);
   border-radius: 50%;
 }
@@ -45,7 +48,7 @@
   border-radius: 8% / 4%;
   box-shadow: 0 12px 22px -5px #1f201f59;
 }
-.app-art:has(.client-phone) svg { left: 2%; right: auto; bottom: 2%; }
+.app-art:has(.client-phone) > span { left: 2%; right: auto; bottom: 2%; }
 .app-entry:is(:hover,:focus-visible) img, a.app-art:is(:hover,:focus-visible) img { transform: scale(1.035); }
 .apps-intro, .app-catalogue, .app-links, .app-hero, .apps-intro + .listing-empty { margin-inline: var(--gutter); }
 .apps-intro { padding-block: clamp(36px,5vw,76px) clamp(30px,3.8vw,60px); }
@@ -118,7 +121,6 @@
 .app-access { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
 .app-network .app-pitch h1 { font-size: min(9vw,66px); }
 .app-network .app-caption :is(h2,h3) { font-size: min(8.5cqi,42px); }
-.app-hero .app-art { cursor: zoom-in; }
 .app-detail .app-downloads { padding-block: clamp(40px,4vw,64px); scroll-margin-top: 0; }
 
 @media (min-width: 700px) {
@@ -154,7 +156,7 @@
 }
 @media (max-width: 540px) {
   .app-links span { display: none; }
-  .app-art svg { width: 32px; bottom: 6px; right: 6px; padding: 8px; }
+  .app-art > span { width: 32px; bottom: 6px; right: 6px; font-size: 18px; }
   .app-caption { padding-top: 16px; }
   .app-art img:first-child { width: 82%; }
   .app-hero .app-art img:first-child { width: 79%; }

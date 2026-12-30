@@ -48,9 +48,11 @@ test('Client pages pair desktop and phone captures and follow the published orde
       assert.ok(detail.includes(`href="${base}/${next.slug}"`));
       if (project.slug === 'boillot-and-co') {
         assert.doesNotMatch(detail, /rdv\.boillotandco\.fr/);
+        assert.doesNotMatch(detail, /<a class="app-art"/);
         assert.doesNotMatch(detail.match(/<div class="app-pitch">[\s\S]*?<\/div>/)[0], /<a\b|<button\b/);
       } else {
-        assert.ok(detail.includes(`href="${project.url}"`));
+        assert.ok(detail.includes(`<a class="app-art" href="${project.url}"`));
+        assert.ok(detail.includes(`<a class="button" href="${project.url}"`));
       }
       assert.ok(detail.includes(escape(project['description_' + lang])));
       for (const html of [list, detail]) {
