@@ -81,19 +81,22 @@ export function demoPage(lang, slug) {
   <link rel="icon" href="/romy-demo/favicon.svg">
   <link rel="stylesheet" href="/romy-demo/styles.css">
   <link rel="stylesheet" href="/romy-demo/rights.css">
-  <link rel="stylesheet" href="/romy-demo/demo.css">
-  <script type="module" src="/romy-demo/app.js"></script>
+  <link rel="stylesheet" href="/romy-demo/demo.css?v=2">
+  <script type="module" src="/romy-demo/app.js?v=2"></script>
 </head>
 <body>
   <a class="skip" href="#main">Aller au contenu</a>
-  <header class="trial">
+  <header class="trial" hidden>
     <a href="${back}" class="trial-back">← Quitter la démo</a>
     <div class="trial-roles" role="group" aria-label="Changer de profil">
       <button type="button" data-profile="2" aria-pressed="true">Salarié</button>
       <button type="button" data-profile="1" aria-pressed="false">Manager</button>
       <button type="button" data-profile="9" aria-pressed="false">RH</button>
     </div>
-    <button class="trial-reset" type="button">↻ Réinitialiser</button>
+    <div class="trial-tools">
+      <button class="trial-guide" type="button">Revoir le guide</button>
+      <button class="trial-reset" type="button">↻ Réinitialiser</button>
+    </div>
   </header>
   <div id="app"><p class="trial-loading">Ouverture de la démo…</p></div>
   <div id="overlay"></div>

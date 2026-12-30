@@ -6,6 +6,7 @@ import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createApp } from '../src/server.js';
 import { createStore } from '../src/store.js';
+import { agencyApps } from '../src/agency-apps.js';
 import { hashPassword } from '../src/security.js';
 
 const base = 'http://127.0.0.1:3147';
@@ -83,6 +84,25 @@ try {
   await page.getByRole('button', { name: 'Supprimer App de démonstration' }).click();
   await page.waitForURL(base + '/admin/apps?saved=1');
   assert.equal(store.apps.all().length, 0); assert.equal(store.all().length, 4);
+  store.apps.save({ ...agencyApps.find(app => app.slug === 'romy'), category: 'web', position: 0, published: 1 });
+  await page.goto(base + '/apps');
+  await page.getByRole('link', { name: 'Tester la démo' }).click();
+  await page.waitForURL(base + '/apps/romy/demo');
+  await page.locator('.guide-week label').nth(1).click();
+  await page.getByRole('button', { name: 'Envoyer la demande' }).click();
+  assert.match(await page.locator('.guide-sheet h2').innerText(), /20 octobre/);
+  await page.getByRole('button', { name: 'Valider la demande' }).click();
+  assert.match(await page.locator('.guide-total').innerText(), /12 jours/);
+  await page.getByRole('button', { name: 'Voir le planning RH' }).click();
+  await page.locator('[data-profile="2"]').click();
+  assert.match(await page.locator('.counter-row .number').first().innerText(), /^12/);
+  await noOverflow('Romy after guide');
+  await page.reload();
+  await page.locator('.counter-row').waitFor();
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', { name: 'Revoir le guide' }).click();
+  await page.getByRole('button', { name: 'Passer le guide' }).click();
+  assert.match(await page.locator('.counter-row .number').first().innerText(), /^13/);
   assert.deepEqual(errors, []);
   console.log('Browser checks passed: navigation at 6 widths, app editor/upload/publishing/deletion, language switch, accessibility, no JS errors.');
 } finally { await browser?.close(); await new Promise(resolve => server.close(resolve)); store.close(); }

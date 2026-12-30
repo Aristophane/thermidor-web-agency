@@ -167,6 +167,22 @@
 }
 /* Romy */
 .app-romy { --tone: #126699; --tint: #c1e3f6; --drawing: url('/media/app-romy.svg'); }
+.app-grid .app-romy { position: relative; }
+.romy-quick-demo {
+  position: absolute;
+  left: 4%;
+  top: 71cqi;
+  transform: translateY(-100%);
+  min-height: 44px;
+  padding: 10px 16px;
+  gap: 20px;
+  background: var(--tone);
+  border: none;
+  font-size: 14px;
+  font-weight: 700;
+}
+.romy-quick-demo:is(:hover, :focus-visible) { background: var(--ink); }
+.romy-quick-demo:focus-visible { outline-color: var(--ink); outline-offset: 3px; }
 .app-romy .app-pitch h1 { font-size: clamp(72px,8.35vw,126px); letter-spacing: -.075em; line-height: 1.03; }
 .app-romy .app-pitch .app-promise { max-width: 22ch; }
 .romy-demo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-block: 24px; }

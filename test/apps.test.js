@@ -242,8 +242,12 @@ test('SNV links to published Romy pages without a return link on Romy', async ()
     for (const prefix of ['', '/en']) {
       const client = prefix + '/clients/snv', detail = prefix + '/apps/romy';
       assert.ok(!(await read(client)).includes(detail));
+      assert.ok(!(await read(prefix + '/apps')).includes('romy-quick-demo'));
       assert.equal((await fetch(host + detail + '/demo')).status, 404);
       demo.apps.save({ ...romy, published: 1 }, id);
+      const catalogue = await read(prefix + '/apps');
+      assert.ok(catalogue.includes(`class="app-entry" href="${detail}"`));
+      assert.ok(catalogue.includes(`class="button romy-quick-demo" href="${detail}/demo">${prefix ? 'Try the demo (FR)' : 'Tester la démo'}`));
       assert.ok((await read(client)).includes(`href="${detail}"`));
       const html = await read(detail);
       assert.doesNotMatch(html, /href="(?:\/en)?\/clients\/snv"/);
@@ -259,6 +263,8 @@ test('SNV links to published Romy pages without a return link on Romy', async ()
       assert.match(policy, /connect-src 'none'/);
       assert.match(policy, /form-action 'none'/);
       const demoHtml = await trial.text();
+      assert.match(demoHtml, /class="trial-guide"/);
+      assert.equal((await fetch(host + '/romy-demo/guide.js')).status, 200);
       assert.ok(demoHtml.includes(`href="${detail}"`));
       assert.equal(demoHtml.match(/data-profile=/g).length, 3);
       assert.doesNotMatch(demoHtml, /type="password"|\/api\//);

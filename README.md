@@ -34,7 +34,9 @@ Pour ajouter **LeBarril**, **Kandiskey**, **Chords**, **Tempotron**, **PepeLePro
 
 Au premier démarrage en production sur `https://thermidor-agence-web.fr`, le site ajoute uniquement **Romy** au catalogue si aucune fiche, même en brouillon, ne correspond à son adresse ou à son slug. La clé `romy-seeded` de la table `settings` évite de la recréer après une suppression. La fiche SNV renvoie vers Romy quand l’application est publiée.
 
-Depuis la fiche Romy, « Tester la démo » ouvre `/apps/romy/demo` sans compte. L’interface de démonstration est en français dans les deux parcours. Les modules de `public/romy-demo/` sont une adaptation autonome de Romy pour les congés, sans connexion au service RH, sans import de pointages et sans envoi de courriels. Les données fictives restent en mémoire dans la page et sont réinitialisées à chaque rechargement. Pour vérifier le parcours, demander le 23 octobre avec le profil Salarié, valider avec Manager puis vérifier le solde de 12 jours avec Salarié. Le profil RH donne accès aux fiches et aux règles.
+Depuis la vignette du catalogue ou la fiche Romy, « Tester la démo » ouvre `/apps/romy/demo` sans compte. Le guide interactif en français propose de poser un jour, de valider la demande et de consulter le nouveau solde. Il utilise les mêmes données et règles que l’exploration libre. Le visiteur peut passer le guide ou le relancer avec « Revoir le guide ».
+
+Les modules de `public/romy-demo/` fonctionnent sans connexion au service RH, sans import de pointages et sans envoi de courriels. Les données fictives restent en mémoire dans la page et sont réinitialisées à chaque rechargement. Seul le choix de passer ou de terminer le guide est mémorisé dans `sessionStorage` pour la durée de l’onglet.
 
 La fiche PepeLeProspecteur présente une application accessible aux comptes Google autorisés. La capture utilise des données fictives.
 

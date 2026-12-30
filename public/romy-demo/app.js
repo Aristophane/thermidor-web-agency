@@ -1,3 +1,5 @@
+import { startGuide, guideDismissed, replayGuide } from './guide.js';
+
 const normalizeAccountEmail = email => String(email ?? '').trim().toLowerCase();
 
 
@@ -367,10 +369,12 @@ function showEmployee(id){const e=employee(id);if(!e)return;if(!isAdmin()&&e.id!
   openDrawer('Fiche collaborateur',`<div class="drawer-person">${avatar(e,'big')}<div><h2>${esc(full(e))}</h2><p>${esc(e.job)}</p></div></div>${badge(role(e),'green')}${!e.active?badge(e.end?'Contrat terminé':'Fiche inactive','sand'):''}<div style="margin-top:18px">${[['Contrat',contract(e).label],['Entrée',dateFr(e.start,{day:'numeric',month:'long',year:'numeric'})],...(e.end?[['Fin de contrat',dateFr(e.end,{day:'numeric',month:'long',year:'numeric'})]]:[]),['Organisation',e.regime==='forfait'?`Forfait ${e.forfait} jours`:e.ratio<100?`${e.ratio} % · ${e.hours} h`:`Temps plein · ${e.hours} h`],['Planning',({fixe:'Jours fixes',cyclique:'Cycle de travail',variable:'Planning variable'})[e.schedule]],...(e.role==='admin'?[]:[['Valideur',approverLabel(e)]]),['Contact',e.email],].map(([l,v])=>`<div class="summary-line"><span>${l}</span><strong>${esc(v)}</strong></div>`).join('')}</div>${e.external?`<div class="notice sand">${icon('building')}<p>Congés gérés par ${esc(e.employer||'l’employeur de rattachement')}. Les indisponibilités restent visibles dans le planning.</p></div>`:`${e.departureBalances?'<h3 style="margin-top:25px">Soldes de congés à la clôture</h3>':''}<div class="balance-highlight"><span>${e.departureBalances?'Congés payés à transmettre à la paie':'Congés payés disponibles'}</span><strong>${fmt(e.departureBalances?Math.max(0,b.cp.available):b.cp.available)} <span>${e.departureBalances?leaveUnitLabel(b.cp.unit):'j.'}</span></strong></div><div class="summary-line"><span>Solde de référence</span><strong>${fmt(b.cp.credited)} jours</strong></div><div class="summary-line"><span>Déjà consommés</span><strong>${fmt(b.cp.used)} jours</strong></div><div class="summary-line"><span>Validés à venir ou en cours</span><strong>${fmt(b.cp.future)} jours</strong></div><div class="summary-line"><span>En attente de décision</span><strong>${fmt(b.cp.pending)} jours</strong></div>`}${!e.external?`<h3 style="margin-top:25px">RTT & ancienneté</h3><div class="summary-line"><span>${rtt.unit==='heures'?'RTT disponibles':'Repos disponibles'}</span><strong>${fmt(rtt.available)} ${leaveUnitLabel(rtt.unit)}</strong></div><div class="summary-line"><span>Congés d’ancienneté disponibles</span><strong>${fmt(b.seniority.available)} ${e.departureBalances?leaveUnitLabel(b.seniority.unit):'jours'}</strong></div>${['rtt','seniority'].map(key=>e.rightsMetadata?.[key]?`<p class="footnote">${esc(e.rightsMetadata[key].name)} · ${e.rightsMetadata[key].unit==='ouvrables'?'jours ouvrables':'jours ouvrés'} · prise jusqu’au ${dateFr(e.rightsMetadata[key].carryoverUntil||e.rightsMetadata[key].periodEnd)}</p>`:'').join('')}`:''}<h3 style="margin-top:28px">Dernières absences</h3>${rows.length?rows.slice(0,5).map(r=>`<button class="employee-absence" data-action="request-detail" data-id="${r.id}"><span class="details"><strong>${viewType(r).name}</strong> <small>${dateFr(r.start)} → ${dateFr(r.end)}</small></span> ${badge(r.status==='pending'?'En attente':r.status==='approved'?'Validée':r.status==='rejected'?'Refusée':'Annulée',r.status==='pending'?'sand':'')}</button>`).join(''):'<p class="muted small">Aucune absence enregistrée.</p>'}${lifecycleActions}`,actions);
 }
 function requestDetail(id){const r=visibleAbsence(db.requests.find(r=>r.id===Number(id)));if(!r)return;if(!canSeeDetails(r)){const person=employee(r.employeeId);openDrawer('Absence confirmée',`<div class="drawer-person">${avatar(person,'big')}<div><h2>${esc(full(person))}</h2></div></div><div class="summary-line"><span>Du</span><strong>${dateFr(r.start)}</strong></div><div class="summary-line"><span>Au</span><strong>${dateFr(r.end)}</strong></div><p class="footnote">Le motif de l’absence et les compteurs sont privés.</p>`,btn('Fermer','close-drawer'));return;}const e=employee(r.employeeId),b=balances(e,db.requests,TODAY),t=TYPES[r.type],counter=leaveCounter(r);openDrawer('Détail de l’absence',`<div class="drawer-person">${avatar(e,'big')}<div><h2>${esc(full(e))}</h2><p>${esc(contract(e).label)}</p></div></div>${badge({pending:e.role==='admin'?'À corriger':'En attente de validation',approved:r.recordedAt?'Absence enregistrée':'Absence validée',rejected:'Demande refusée',cancelled:'Demande annulée'}[r.status],r.status==='pending'?'sand':r.status==='approved'?'green':'')}<div style="margin-top:23px">${[['Type',t.name],['Du',dateFr(r.start,{weekday:'long',day:'numeric',month:'long'})+(r.first==='pm'?' · après-midi':'')],['Au',dateFr(r.end,{weekday:'long',day:'numeric',month:'long'})+(r.last==='am'?' · matin':'')],['Durée',leaveDuration(r)],['Décompte',r.unit==='heures'?'Heures selon le planning':(r.unit||leaveUnit(e,r.type))==='ouvrables'?'Jours ouvrables':'Jours ouvrés'],...(e.role==='admin'?[]:[['Valideur',approverLabel(e)]])].map(([l,v])=>`<div class="summary-line"><span>${l}</span><strong>${esc(v)}</strong></div>`).join('')}</div>${counter&&!e.external&&r.status==='pending'?leaveForecast(e,b[counter],leaveAmount(r)):''}${e.role==='admin'&&r.status==='pending'?'<p class="footnote">Vérifiez les dates et le solde, puis annulez cette ancienne demande et enregistrez-la de nouveau.</p>':''}${r.comment?`<h3 style="margin-top:25px">Commentaire</h3><p class="screen-intro request-comment-text">${esc(r.comment)}</p>`:''}${cancellationDetail(r)}${r.reason?`<div class="notice sand">${icon('info')}<p>Motif : ${esc(r.reason)}</p></div>`:''}${e.role==='manager'?`<div class="notice">${icon('shield')}<p>Cette demande d’un manager est adressée à l’administrateur.</p></div>`:''}${e.external?`<p class="footnote">Disponibilité suivie pour Atelier Démo. Les droits sont gérés par l’employeur de rattachement.</p>`:counter&&r.status!=='pending'?`<div class="balance-highlight"><span>Disponible actuellement</span><strong>${fmt(b[counter].available)} <span>${durationUnit(r.unit)}</span></strong></div>`:''}<p class="footnote">Créée le ${dateFr(r.created)}. Les actions de cette démo restent locales.</p>`,leaveDetailActions(r));}
-function decideRequest(id,status,reason=''){
+function decideRequest(id,status,reason='',onSuccess){
 
 const r=db.requests.find(r=>r.id===Number(id));if(!r||r.status!=='pending'){toast('Cette demande a déjà été traitée.');return;}if(!mayDecide(r)){toast('Cette demande doit être traitée par le valideur habilité ou l’administrateur.');return;}if(!['approved','rejected'].includes(status))return;if(status==='rejected'&&!canRejectLeave(db,sessionEmployeeId,r)){toast('Un congé pour événement familial ne peut être refusé que par l’administrateur RH.');return;}if(status==='rejected'&&r.type==='EXC'&&reason.trim().length<3){toast('Précisez le motif du refus.');return;}const e=employee(r.employeeId);if(status==='approved'){const managedError=validateManagedAbsence(e,r,TODAY);if(managedError){toast(managedError);return;}if(db.requests.some(other=>other.id!==r.id&&other.status==='approved'&&overlaps(r,other))){toast('Une absence validée occupe déjà cette période.');return;}}
-  r.status=status;r.reason=reason;r.decidedBy=currentId();r.decidedAt=new Date().toISOString();persist(`${status==='approved'?'Demande validée':'Demande refusée'} par ${full(employee(currentId()))} : ${full(e)}, ${r.start} → ${r.end}`);closeDrawer();render();toast(status==='approved'?'Demande validée. Les jours ont été réservés.':'Demande refusée.');
+  r.status=status;r.reason=reason;r.decidedBy=currentId();r.decidedAt=new Date().toISOString();persist(`${status==='approved'?'Demande validée':'Demande refusée'} par ${full(employee(currentId()))} : ${full(e)}, ${r.start} → ${r.end}`);
+  if(onSuccess) return onSuccess(r);
+  closeDrawer();render();toast(status==='approved'?'Demande validée. Les jours ont été réservés.':'Demande refusée.');
 }
 function refuseRequest(id){const r=db.requests.find(r=>r.id===Number(id));const reasonRequired=r?.type==='EXC';if(!canRejectLeave(db,sessionEmployeeId,r)){toast('Cette décision est réservée au valideur habilité ou à l’administrateur.');return;}openDrawer('Refuser la demande',`<p class="screen-intro">Vous allez refuser la demande de ${esc(full(employee(r.employeeId)))} pour la période du ${dateFr(r.start)} au ${dateFr(r.end)}.</p><form id="refusal-form" data-id="${id}"><div class="field"><label for="refusal-reason">Motif du refus ${reasonRequired?'*':'<span class="muted">(facultatif)</span>'}</label><textarea id="refusal-reason" name="reason" ${reasonRequired?'required minlength="3" placeholder="Justificatif manquant, conditions non remplies…"':'placeholder="Ajoutez une précision si vous le souhaitez."'}></textarea></div><button class="btn danger" type="submit" style="margin-top:20px">Confirmer le refus</button></form><p class="footnote">Un congé légal répond à ses propres conditions. Un conflit de planning ne suffit pas à supprimer un droit.</p>`,btn('Retour au détail','request-detail','','data-id="'+id+'"'));}
 function employeeLifecycleForm(id,action){
@@ -481,9 +485,7 @@ function absenceSavedMessage(person,type){
   if(type==='MAL')return 'Arrêt de travail enregistré.';
   return person.role==='admin'?'Congé enregistré.':`Demande transmise à ${approverLabel(person)}.`;
 }
-function saveAbsence(){
-  const d=absenceData(),errorBox=$('#absence-error');
-
+function saveAbsence(d=absenceData(),onSuccess){
   if(!isAdmin()&&d.employeeId!==currentId())return;
   const e=employee(d.employeeId),result=measureLeave(e,d);
   const draft={...d,id:Math.max(db.nextRequestId||101,...db.requests.map(r=>r.id+1)),unit:result.unit,pentecostWorked:true,status:'pending',created:TODAY};
@@ -492,10 +494,11 @@ function saveAbsence(){
   if(d.type!=='EXC')delete draft.familyEvent;
   const error=result.invalid||!result.total?'Choisissez une période comportant au moins une demi-journée décomptée.':
     validateManagedAbsence(e,draft,TODAY)||leaveRequestError(e,draft,db.requests,TODAY,{admin:isAdmin()});
-  if(error){showAbsenceError(errorBox,error);return;}
+  if(error){showAbsenceError($('#absence-error'),error);return;}
   if(d.type==='MAL'||e.role==='admin')recordLeaveWithoutApproval(draft,currentId());
   db.requests.push(draft);
   persist(`${draft.status==='approved'?absenceSavedMessage(e,d.type):'Nouvelle demande'} : ${full(e)}, ${d.start} → ${d.end}`);
+  if(onSuccess) return onSuccess(draft);
   closeDrawer();render();toast(absenceSavedMessage(e,d.type));
 }
 const legalLinks={cp:'https://www.service-public.gouv.fr/particuliers/vosdroits/F2258',part:'https://www.service-public.gouv.fr/particuliers/vosdroits/F33927',apprentice:'https://www.service-public.gouv.fr/particuliers/vosdroits/F2918',sick:'https://www.service-public.gouv.fr/particuliers/vosdroits/F37482',fraction:'https://code.travail.gouv.fr/code-du-travail/l3141-23',rtt:'https://www.service-public.gouv.fr/particuliers/vosdroits/F34151',family:'https://code.travail.gouv.fr/code-du-travail/l3142-2',cve:'https://travail-emploi.gouv.fr/le-contrat-de-valorisation-de-lexperience-cve'};
@@ -768,6 +771,7 @@ function resetDemo(){
   location.reload();
 }
 document.querySelector('.trial-reset').addEventListener('click',resetDemo);
+document.querySelector('.trial-guide').addEventListener('click',replayGuide);
 for (const button of document.querySelectorAll('[data-profile]')) {
   button.addEventListener('click',()=>{
     const id = Number(button.dataset.profile);
@@ -783,4 +787,26 @@ for (const button of document.querySelectorAll('[data-profile]')) {
     $('#main').focus({preventScroll:true});
   });
 }
-render();
+function explore(id) {
+  $('.trial').hidden=false;
+  document.querySelector(`[data-profile="${id}"]`).click();
+}
+
+if (guideDismissed()) {
+  $('.trial').hidden=false;
+  render();
+} else {
+  startGuide({
+    root: $('#app'), employee, explore, avatar, icon,
+    balance: () => balances(employee(2), db.requests, TODAY).cp.available,
+    present: (id, day) => !db.requests.some(r => r.employeeId===id && r.status==='approved' && r.start<=day && day<=r.end),
+    request(day, done) {
+      sessionEmployeeId=2;
+      saveAbsence({ employeeId:2, start:day, end:day, type:'CP', first:'full', last:'full', comment:'' }, done);
+    },
+    approve(id, done) {
+      sessionEmployeeId=1;
+      decideRequest(id,'approved','',done);
+    }
+  });
+}
