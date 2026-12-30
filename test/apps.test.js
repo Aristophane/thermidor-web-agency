@@ -247,7 +247,11 @@ test('SNV links to published Romy pages without a return link on Romy', async ()
       assert.ok((await read(client)).includes(`href="${detail}"`));
       const html = await read(detail);
       assert.doesNotMatch(html, /href="(?:\/en)?\/clients\/snv"/);
-      assert.ok(html.includes(`href="${detail}/demo"`));
+      const pitch = html.split('<div class="app-pitch">')[1].split('<a class="app-art"')[0];
+      assert.deepEqual([...pitch.matchAll(/<a class="([^"]+)" href="([^"]+)"/g)].map(m => m.slice(1)),
+        [['button', detail + '/demo'], ['text-link', '#contact']]);
+      assert.ok(pitch.indexOf('/demo"') < pitch.indexOf('class="large-copy'));
+      assert.ok(pitch.includes(prefix ? 'No sign-up needed' : 'Sans inscription'));
       const trial = await fetch(host + detail + '/demo');
       assert.equal(trial.status, 200);
       assert.equal(trial.headers.get('x-robots-tag'), 'noindex');
@@ -259,7 +263,7 @@ test('SNV links to published Romy pages without a return link on Romy', async ()
       assert.equal(demoHtml.match(/data-profile=/g).length, 3);
       assert.doesNotMatch(demoHtml, /type="password"|\/api\//);
       assert.equal((await fetch(host + '/romy-demo/app.js')).status, 200);
-      assert.match(html, /<a class="button" href="#contact">(?:Déployer Romy dans mon entreprise|Bring Romy to my company)/);
+      assert.match(html, /<a class="text-link" href="#contact">(?:Déployer Romy dans mon entreprise|Bring Romy to my company)/);
       assert.match(html, prefix ? /computer or phone/ : /ordinateur ou sur téléphone/);
       assert.match(html, /<textarea name="message"[^>]*>[^<]*Romy[^<]*<\/textarea>/);
       assert.match(html, /src="\/media\/romy-mobile.webp"/);
