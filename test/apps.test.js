@@ -186,7 +186,20 @@ test('App pages use editable bilingual copy, contextual actions and only publish
           assert.ok(detail.includes(`href="${currentImage}"`));
         }
         if (entry.slug === 'pepeleprospecteur') {
-          assert.ok(detail.includes('href="https://prospection.thermidor-agence-web.fr/"'));
+          assert.doesNotMatch(detail, /prospection\.thermidor-agence-web\.fr|Se connecter|Sign in/);
+          const demoPath = path + '/' + entry.slug + '/demo';
+          assert.ok(detail.includes('href="' + demoPath.slice(host.length) + '"'));
+          assert.match(detail, /href="#access"/);
+          assert.match(detail, /name="need" value="pepeleprospecteur"/);
+          assert.doesNotMatch(detail, /prospect-demo\.js|id="tour"/);
+          const standalone = await fetch(demoPath);
+          assert.equal(standalone.status, 200);
+          const demoHtml = await standalone.text();
+          assert.match(demoHtml, /src="\/prospect-demo\.js/);
+          assert.match(demoHtml, /id="tour"/);
+          assert.match(demoHtml, /pepeleprospecteur#access/);
+          assert.doesNotMatch(demoHtml, /prospection\.thermidor-agence-web\.fr|site-header|site-footer|api\/contact/);
+          assert.ok(detail.includes(presentation.note));
           assert.ok(detail.includes(presentation.access));
           assert.doesNotMatch(detail, /Outil interne|Internal tool|réservé à l’équipe|restricted to the Thermidor team/i);
           assert.ok(detail.includes('href="' + path.slice(host.length) + '/romy"'));
@@ -202,6 +215,11 @@ test('App pages use editable bilingual copy, contextual actions and only publish
     const html = await (await fetch(host + '/apps/' + first.slug)).text();
     assert.match(html, /Une description personnalisée/);
     assert.ok(!html.includes(first.description_fr));
+    const pepe = demo.apps.bySlug('pepeleprospecteur');
+    demo.apps.save({ ...pepe, published: 0 }, pepe.id);
+    assert.equal((await fetch(host + '/apps/pepeleprospecteur/demo')).status, 404);
+    demo.apps.save({ ...pepe, slug: 'renamed-demo' }, pepe.id);
+    assert.equal((await fetch(host + '/en/apps/renamed-demo/demo')).status, 200);
   } finally { listener.close(); demo.close(); }
 });
 

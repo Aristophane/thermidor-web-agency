@@ -104,14 +104,14 @@ export const presentations = {
     en: { action: 'Download Tempotron', alt: 'Tempotron showing a 128 BPM estimate and confidence score' }
   },
   PepeLeProspecteur: {
-    theme: 'network',
-    fr: { action: 'Se connecter', access: 'Compte Google autorisé requis', alt: 'Carte de Lille et liste d’entreprises fictives dans PepeLeProspecteur' },
-    en: { action: 'Sign in', access: 'Requires an authorised Google account', alt: 'PepeLeProspecteur map of Lille and list of fictional businesses' }
+    theme: 'network', demo: true,
+    fr: { action: 'Essayer la démo', access: 'Demander l’accès', note: 'Sans connexion · Données fictives', alt: 'Carte de Lille et liste d’entreprises fictives dans PepeLeProspecteur' },
+    en: { action: 'Try the demo', access: 'Request access', note: 'No sign-in required · Fictional data', alt: 'PepeLeProspecteur map of Lille and list of fictional businesses' }
   }
 };
 
 export function presentationFor(app) {
-  const original = agencyApps.find(record => record.url === app.url);
+  const original = agencyApps.find(record => record.url === app.url || record.url === app.url + '/');
   return original && presentations[original.title];
 }
 

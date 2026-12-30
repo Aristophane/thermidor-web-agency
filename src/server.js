@@ -6,6 +6,7 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createStore } from './store.js';
 import { presentationFor, publishRomyOnce } from './agency-apps.js';
+import { prospectDemo } from './prospect-demo.js';
 import { demoPage } from './romy.js';
 import { renderPage, escape } from './views.js';
 import { adminPage } from './admin-views.js';
@@ -49,13 +50,15 @@ export function createApp(overrides = {}) {
   });
   app.get(['/apps/:slug/demo', '/en/apps/:slug/demo'], (req, res, next) => {
     const record = store.apps.bySlug(req.params.slug);
-    if (!record || presentationFor(record)?.theme !== 'romy') return next();
+    const presentation = record && presentationFor(record);
+    if (!presentation?.demo && presentation?.theme !== 'romy') return next();
     res.set({
       'Cache-Control': 'no-store',
       'X-Robots-Tag': 'noindex',
       'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
     });
-    res.send(demoPage(req.path.startsWith('/en/') ? 'en' : 'fr', record.slug));
+    const lang = req.path.startsWith('/en/') ? 'en' : 'fr';
+    res.send(presentation.demo ? prospectDemo(lang, paths[lang].apps + '/' + escape(record.slug)) : demoPage(lang, record.slug));
   });
   app.use('/uploads', express.static(uploadDir, { maxAge: '30d', immutable: true, dotfiles: 'deny', index: false }));
   app.use(express.static(join(root, 'public'), { maxAge: '1h', dotfiles: 'deny', index: false }));
@@ -146,11 +149,21 @@ export function createApp(overrides = {}) {
     const failure = lang === 'fr' ? 'Le message n’a pas pu être envoyé. Écrivez-nous à contact@thermidor-agence-web.fr.' : 'Your message could not be sent. Please email contact@thermidor-agence-web.fr.';
     if (!checkFormToken(req.body.token, secret)) return respond(400, lang === 'fr' ? 'Ce formulaire a expiré. Rechargez la page avant de réessayer.' : 'This form has expired. Please reload the page and try again.');
     if (req.body.website) return respond(400, failure);
-    const { name, email, company = '', message, need = '' } = req.body;
-    if (typeof name !== 'string' || !name.trim() || name.length > 120 || /[\r\n]/.test(name) || typeof email !== 'string' || email.length > 254 || !/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(email) || typeof company !== 'string' || company.length > 160 || typeof message !== 'string' || message.trim().length < 20 || message.length > 5000 || typeof need !== 'string' || (need && need !== 'other' && !services.some(s => s.slug === need))) return respond(400, lang === 'fr' ? 'Vérifiez votre nom, votre email et votre message (20 caractères minimum).' : 'Please check your name, email and message (at least 20 characters).');
+    const { name, email, company = '', need = '' } = req.body;
+    const access = need === 'pepeleprospecteur';
+    const message = access
+      ? (lang === 'fr' ? 'Je souhaite accéder à PepeLeProspecteur avec ce compte Google.' : 'I would like to access PepeLeProspecteur with this Google account.')
+      : req.body.message;
+    const service = services.find(s => s.slug === need);
+    if (typeof name !== 'string' || !name.trim() || name.length > 120 || /[\r\n]/.test(name) || typeof email !== 'string' || email.length > 254 || !/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(email) || typeof company !== 'string' || company.length > 160 || typeof message !== 'string' || message.trim().length < 20 || message.length > 5000 || typeof need !== 'string' || (need && need !== 'other' && !service && !access)) {
+      if (access) return respond(400, lang === 'fr' ? 'Vérifiez votre nom et votre adresse email.' : 'Please check your name and email address.');
+      return respond(400, lang === 'fr' ? 'Vérifiez votre nom, votre email et votre message (20 caractères minimum).' : 'Please check your name, email and message (at least 20 characters).');
+    }
     if (!smtpReady) return respond(503, failure);
     try {
-      const topic = services.find(s => s.slug === need)?.title[lang === 'fr' ? 0 : 1] || (lang === 'fr' ? 'Prise de contact' : 'Enquiry');
+      const topic = access
+        ? (lang === 'fr' ? 'Demande d’accès à PepeLeProspecteur' : 'PepeLeProspecteur access request')
+        : service?.title[lang === 'fr' ? 0 : 1] || (lang === 'fr' ? 'Prise de contact' : 'Enquiry');
       const enquiry = { from: env.SMTP_FROM, name, email, company, message, topic, lang };
       const result = await mailer.sendMail(contactEmail({ ...enquiry, audience: 'agency' }));
       const accepted = new Set((result.accepted || []).map(address => String(address).trim().toLowerCase()));
@@ -162,6 +175,7 @@ export function createApp(overrides = {}) {
         console.error('Contact: SMTP visitor confirmation failed.');
         return respond(200, lang === 'fr' ? 'Votre demande a bien été transmise à Thermidor, mais la copie n’a pas pu être envoyée à votre adresse. Inutile de renvoyer le formulaire.' : 'Your enquiry has been sent to Thermidor, but the copy could not be sent to your address. You do not need to submit the form again.');
       }
+      if (access) return respond(200, lang === 'fr' ? 'Demande reçue. Thermidor vous répondra par email après examen de votre demande d’accès.' : 'Request received. Thermidor will review your access request and reply by email.');
       return respond(200, lang === 'fr' ? 'Merci, votre message a bien été envoyé. Nous reviendrons vers vous par email.' : 'Thank you, your message has been sent. We will get back to you by email.');
     } catch { console.error('Contact: SMTP delivery failed.'); return respond(502, failure); }
   });

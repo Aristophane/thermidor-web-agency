@@ -51,6 +51,46 @@ test('English enquiries receive an English acknowledgement without an empty comp
   assert.doesNotMatch(mail.text, /Company :|Entreprise :/);
 });
 
+test('PepeLeProspecteur access requests use a fixed subject and send no demo state', async () => {
+  const secret = 'test-secret-for-access-requests';
+  const store = createStore(':memory:');
+  const messages = [];
+  const origin = 'http://localhost:3000';
+  const { app } = createApp({
+    store, env: { NODE_ENV: 'test', BASE_URL: origin, SESSION_SECRET: secret },
+    mailer: { async sendMail(mail) {
+      messages.push(mail);
+      return { accepted: [mail.to.address || mail.to] };
+    } }
+  });
+  const server = app.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  try {
+    const request = data => fetch(`http://127.0.0.1:${server.address().port}/api/contact`, {
+      method: 'POST', headers: { Origin: origin, Accept: 'application/json' },
+      body: new URLSearchParams({ name: enquiry.name, email: enquiry.email, need: 'pepeleprospecteur', token: formToken(secret), ...data })
+    });
+    for (const invalid of [{ email: 'bad' }, { token: '' }, { name: '' }]) {
+      assert.equal((await request(invalid)).status, 400);
+    }
+    assert.equal(messages.length, 0);
+    for (const lang of ['fr', 'en']) {
+      const response = await request({ lang, message: 'Example private note' });
+      assert.equal(response.status, 200);
+      assert.match((await response.json()).message, lang === 'fr' ? /Demande reçue/ : /Request received/);
+      const [agency, visitor] = messages.splice(0);
+      assert.equal(agency.to, CONTACT_ADDRESS);
+      assert.equal(agency.replyTo.address, enquiry.email);
+      assert.equal(visitor.to.address, enquiry.email);
+      for (const email of [agency, visitor]) {
+        assert.match(email.subject, lang === 'fr' ? /Demande d’accès à PepeLeProspecteur/ : /PepeLeProspecteur access request/);
+        assert.doesNotMatch(email.text, /Example private note/);
+        assert.match(email.text, /Google/);
+      }
+    }
+  } finally { await new Promise(resolve => server.close(resolve)); store.close(); }
+});
+
 for (const scenario of [
   { name: 'both messages accepted', agency: [CONTACT_ADDRESS], visitor: [enquiry.email], status: 200, message: /votre message a bien été envoyé/, calls: 2 },
   { name: 'visitor rejected after agency accepts', agency: [CONTACT_ADDRESS], visitor: [], status: 200, message: /copie n’a pas pu être envoyée/, calls: 2 },

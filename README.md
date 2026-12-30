@@ -38,7 +38,11 @@ Depuis la vignette du catalogue ou la fiche Romy, « Tester la démo » ouvre `/
 
 Les modules de `public/romy-demo/` fonctionnent sans connexion au service RH, sans import de pointages et sans envoi de courriels. Les données fictives restent en mémoire dans la page et sont réinitialisées à chaque rechargement. Seul le choix de passer ou de terminer le guide est mémorisé dans `sessionStorage` pour la durée de l’onglet.
 
-La fiche PepeLeProspecteur présente une application accessible aux comptes Google autorisés. La capture utilise des données fictives.
+La fiche PepeLeProspecteur ouvre une démo plein écran sans connexion (`/apps/pepeleprospecteur/demo` et `/en/apps/pepeleprospecteur/demo`). La route suit le slug et la publication de la fiche. Les anciens liens en `#demo` y renvoient également. La visite en quatre étapes se lance à la première ouverture dans l’onglet. Elle peut être passée ou relancée. Seule sa fermeture est mémorisée dans `sessionStorage`.
+
+L’interface reprend les écrans Recherche, Résultats et Suivi de la V2 de PepeLeProspecteur. La carte des régions provient du composant V2 (source indiquée dans `public/prospect-regions.js`). Le plan des résultats est schématique, les entreprises et coordonnées sont fictives. Les données de démonstration sont générées dans `public/prospect-data.js`. Les notes, relances et changements de statut sont réinitialisés au rechargement. Le CSV est généré dans le navigateur. La démo ne contacte aucun service de prospection et ne déclenche aucun rappel.
+
+Le formulaire `#access` transmet le nom et l’adresse du compte Google via le SMTP du site, avec un sujet dédié à PepeLeProspecteur et une copie au demandeur. L’autorisation du compte reste manuelle dans l’application privée. L’URL de la fiche en administration doit rester `https://prospection.thermidor-agence-web.fr/` pour activer cette présentation. Une fiche déjà publiée ne nécessite aucun réimport.
 
 Le catalogue regroupe les applications selon le champ « Secteur / catégorie affichée » dans chaque langue. Saisir par exemple « Musique · Guitare et piano » pour afficher la catégorie « Musique » et la spécialité « Guitare et piano ». La catégorie « Musique » (« Music » en anglais) apparaît toujours en dernier. Les autres catégories sont classées par effectif décroissant. À effectif égal et au sein de chaque catégorie, l’ordre de l’administration est conservé.
 
@@ -108,6 +112,7 @@ Les balises techniques ne garantissent pas un classement. Après mise en ligne, 
 npm test
 node scripts/verify-browser.js
 node scripts/verify-clients-apps.mjs
+node scripts/verify-prospect-demo.mjs
 ```
 
 La suite Node vérifie le rendu bilingue, les redirections, les erreurs 404, les protections des formulaires, la connexion administrateur, la publication des brouillons, l’échappement HTML, l’upload d’images et la révocation de session.

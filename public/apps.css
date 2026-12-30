@@ -269,3 +269,22 @@
   .romy-note { font-size: 14px; }
   .romy-story h2 { margin-bottom: 24px; }
 }
+
+.prospect-actions { display: flex; align-items: center; gap: 4px 24px; flex-wrap: wrap; }
+.prospect-actions a + a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--tone);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.prospect-actions a + a:hover { color: var(--ink); }
+#access { padding-block: clamp(48px, 6vw, 92px); }
+#access .contact-intro p:not(.eyebrow) { font-size: 16px; max-width: 46ch; }
+#access .contact-form label, #access .form-privacy { font-size: 13px; }
+#access .contact-form input { font-size: 16px; }
+#access .button { background: #24577c; border-color: transparent; font-size: 14px; }
+#access .button:hover { background: var(--ink); }

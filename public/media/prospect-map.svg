@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 500" preserveAspectRatio="none">
+  <defs>
+    <pattern id="blocks" width="116" height="82" patternUnits="userSpaceOnUse">
+      <rect width="116" height="82" fill="#fafaf8"/>
+      <path fill="#d9dcd9" d="M2 2h30v27H2zM36 2h52v27H36zM92 2h21v27H92zM2 33h55v46H2zM61 33h52v20H61zM61 57h25v22H61zM90 57h23v22H90z"/>
+      <path fill="#e9e9e5" d="M6 5h20v19H6zM40 7h44v18H40zM96 7h14v18H96zM8 40h45v32H8zM67 36h41v13H67zM65 61h17v15H65zM94 61h16v15H94z"/>
+      <path stroke="#e9e9e5" stroke-width="2" d="M20 20v9m50-27v9m-45 22v13M2 58h9m23 10v11m43-41v-5m26 34h10"/>
+    </pattern>
+    <pattern id="north" width="116" height="82" patternUnits="userSpaceOnUse" patternTransform="rotate(-23) scale(.8)"><rect width="116" height="82" fill="url(#blocks)"/></pattern>
+    <pattern id="south" width="116" height="82" patternUnits="userSpaceOnUse" patternTransform="rotate(18) scale(.92)"><rect width="116" height="82" fill="url(#blocks)"/></pattern>
+    <pattern id="east" width="116" height="82" patternUnits="userSpaceOnUse" patternTransform="rotate(45) scale(.68)"><rect width="116" height="82" fill="url(#blocks)"/></pattern>
+    <path id="river" d="M248 -10C205 105 376 77 351 185S224 299 342 331 489 269 575 309 613 442 824 396"/>
+    <path id="roads" d="M-10 375L245 270Q265 262 283 267L582 364 820 258M59 -15L180 269 107 511M-10 204L326 60 523 256 774 508M569 -15L473 281 397 510M817 46L519 258 306 473 204 511M-10 402L350 517M407 -10L288 108 40 212 -10 207M815 193L710 158 594 42 608 -12M14 516L253 273 274 154 445 -12"/>
+    <path id="ring" d="M-20 305C119 273 104 175 217 169S346 260 423 271 550 246 583 172 693 17 818 11M246 530C344 452 271 425 340 384S464 377 525 451 675 415 729 322 812 330 833 331"/>
+  </defs>
+  <rect width="800" height="500" fill="url(#north)"/>
+  <path fill="url(#south)" d="M248 0H800V500H100L180 269 320 185Z"/>
+  <path fill="url(#east)" d="M326 60L397 0H562L473 281Z M583 172L710 158 800 193V500H765L523 256Z M306 473L519 258 570 501H229Z"/>
+  <path fill="#c6d9bf" d="M0 0H128L149 48 44 92 0 76Z M331 122L395 81 423 109 367 169Z M616 175L676 108 710 158 666 205Z M128 446L153 362 233 389 200 468Z M518 368L564 319 628 366 595 415Z M750 500L800 421V500Z"/>
+  <path fill="none" stroke="#f0f3e7" stroke-width="3" d="M0 65L113 18 98 0M155 367L206 427 135 433M627 187L687 121M518 368L595 415M552 389L584 333"/>
+  <g fill="none">
+    <use xlink:href="#river" stroke="#fafaf8" stroke-width="32"/>
+    <use xlink:href="#river" stroke="#abd3e2" stroke-width="23"/>
+    <use xlink:href="#ring" stroke="#c6c9bf" stroke-width="12"/>
+    <use xlink:href="#ring" stroke="#faf9f0" stroke-width="9"/>
+    <use xlink:href="#roads" stroke="#ced0c8" stroke-width="9"/>
+    <use xlink:href="#roads" stroke="#fffefa" stroke-width="6"/>
+    <circle cx="519" cy="254" r="15" stroke="#fffefa" stroke-width="8" fill="#c6d9bf"/>
+  </g>
+</svg>

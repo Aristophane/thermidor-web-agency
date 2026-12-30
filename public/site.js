@@ -32,3 +32,13 @@ document.querySelector('.contact-form')?.addEventListener('submit', async event 
   } catch (error) { showFormStatus(status, error.name === 'TimeoutError' ? (lang === 'fr' ? 'La confirmation tarde à arriver. Contactez-nous par email si nécessaire.' : 'Confirmation is taking longer than expected. Please email us if needed.') : error.message || (lang === 'fr' ? 'Envoi impossible. Écrivez-nous directement par email.' : 'Unable to send. Please email us directly.'), true); }
   finally { button.disabled = false; button.innerHTML = original; }
 });
+
+// Support earlier links to the inline demo.
+const demoLink = document.querySelector('.prospect-actions a.button');
+if (demoLink) {
+  const redirectDemo = () => {
+    if (location.hash === '#demo') location.replace(demoLink.href);
+  };
+  window.addEventListener('hashchange', redirectDemo);
+  redirectDemo();
+}
