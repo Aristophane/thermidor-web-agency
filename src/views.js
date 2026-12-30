@@ -38,8 +38,10 @@ function appGroups(apps, lang) {
     if (!groups.has(name)) groups.set(name, []);
     groups.get(name).push({ app, specialty: rest.join(' · ') });
   }
-  // Stable sort preserves admin order within categories and breaks ties by first appearance.
-  return [...groups].sort((a, b) => b[1].length - a[1].length);
+  // Keep music last in both the catalogue and the next-app navigation.
+  const isMusic = name => ['musique', 'music'].includes(name.toLowerCase());
+  return [...groups].sort(([a, first], [b, second]) =>
+    Number(isMusic(a)) - Number(isMusic(b)) || second.length - first.length);
 }
 
 const clientThemes = {
@@ -99,7 +101,7 @@ function appCatalogue(apps, lang) {
     ${sections ? `<div class="app-catalogue${singles && singles % 3 === 0 ? ' thirds' : ''}">${sections}</div>` : `<p class="listing-empty">${c.appsEmpty}</p>`}`;
 }
 
-function portfolioDetail(app, entries, lang, collection, related) {
+function portfolioDetail(app, entries, lang, collection, apps) {
   const c = copy[lang], fr = lang === 'fr', base = paths[lang][collection];
   const isApp = collection === 'apps';
   const { theme, info, src, mobile = '' } = portfolioMedia(app, collection, lang);
@@ -109,8 +111,7 @@ function portfolioDetail(app, entries, lang, collection, related) {
   const action = section
     ? `<a class="button" href="#${section}">${info.action}<span aria-hidden="true">↓</span></a>`
     : `<a class="button" href="${escape(app.url)}" target="_blank" rel="noopener noreferrer">${info?.action || (isApp ? c.appVisit : c.visit)}<span aria-hidden="true">↗</span></a>`;
-  const companion = theme === 'snv' ? related.find(item => presentationFor(item)?.theme === 'romy')
-    : theme === 'romy' ? related.find(item => item.slug === 'snv') : null;
+  const romy = theme === 'snv' && apps.find(item => presentationFor(item)?.theme === 'romy');
   const ordered = isApp ? appGroups(entries, lang).flatMap(([, group]) => group.map(entry => entry.app)) : entries;
   const nextLabel = isApp ? (fr ? 'App suivante' : 'Next app') : (fr ? 'Projet suivant' : 'Next project');
   const next = ordered.length > 1 && ordered[(ordered.findIndex(record => record.slug === app.slug) + 1) % ordered.length];
@@ -124,9 +125,7 @@ function portfolioDetail(app, entries, lang, collection, related) {
         <p class="app-promise">${escape(app['subtitle_' + lang])}</p>
         <p class="large-copy preserve-lines">${escape(app['description_' + lang])}</p>
         ${action}
-        ${companion ? `<div><a class="text-link" href="${paths[lang][isApp ? 'projects' : 'apps']}/${escape(companion.slug)}">${isApp
-          ? (fr ? 'Le projet web de SNV' : 'SNV’s website project')
-          : (fr ? 'Découvrir Romy, l’application RH de SNV' : 'Meet Romy, SNV’s HR app')} <span aria-hidden="true">↗</span></a></div>` : ''}
+        ${romy ? `<div><a class="text-link" href="${paths[lang].apps}/${escape(romy.slug)}">${fr ? 'Découvrir Romy, l’application RH de SNV' : 'Meet Romy, SNV’s HR app'} <span aria-hidden="true">↗</span></a></div>` : ''}
         ${info?.access ? `<p class="app-access">${escape(info.access)}</p>` : ''}
       </div>
       <a class="app-art" href="${escape(src)}" target="_blank" rel="noopener" aria-label="${fr ? 'Agrandir la capture de' : 'Enlarge screenshot of'} ${title}">
@@ -274,7 +273,7 @@ export function renderPage({ lang = 'fr', page = 'home', projects = [], apps = [
     const isApp = page === 'app';
     const contact = isApp && presentationFor(project)?.theme === 'romy'
       ? { selectedService: services.find(s => s.art === 'software'), intro: romyContact[lang] } : {};
-    body = portfolioDetail(project, isApp ? apps : projects, lang, collection, isApp ? projects : apps)
+    body = portfolioDetail(project, isApp ? apps : projects, lang, collection, apps)
       + contactSection(lang, token, contact);
   } else if (page === 'about') {
     title = lang === 'fr' ? 'L’agence Thermidor — Votre partenaire digital à Lille' : 'About Thermidor — Your digital partner in France'; description = c.aboutIntro;

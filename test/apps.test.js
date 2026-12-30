@@ -166,12 +166,16 @@ test('App pages use editable bilingual copy, contextual actions and only publish
       assert.doesNotMatch(list, /Sur le terrain|en studio|In the field|in the studio|Outil interne|Internal tool/i);
       const groups = [...list.matchAll(/<section class="app-category[^"]*"[^>]*>\s*<h2[^>]*>(.*?)<\/h2>(.*?)<\/section>/gs)];
       assert.deepEqual(groups.map(group => group[1]), lang === 'fr'
-        ? ['Musique', 'Mobilité', 'Prospection', 'Ressources humaines'] : ['Music', 'Travel', 'Prospecting', 'Human resources']);
+        ? ['Mobilité', 'Prospection', 'Ressources humaines', 'Musique'] : ['Travel', 'Prospecting', 'Human resources', 'Music']);
       assert.deepEqual(groups.map(group => [...group[2].matchAll(/<h3>(.*?)<\/h3>/g)].map(match => match[1])),
-        [['Kandiskey', 'Chords', 'Tempotron'], ['LeBarril'], ['PepeLeProspecteur'], ['Romy']]);
+        [['LeBarril'], ['PepeLeProspecteur'], ['Romy'], ['Kandiskey', 'Chords', 'Tempotron']]);
+      const links = [...list.matchAll(/class="app-entry" href="([^"]+)"/g)].map(match => match[1]);
       for (const entry of agencyApps) {
         assert.ok(list.includes(entry['subtitle_' + lang]));
         const detail = await (await fetch(path + '/' + entry.slug)).text();
+        const index = links.indexOf(path.slice(host.length) + '/' + entry.slug);
+        assert.ok(index >= 0);
+        assert.ok(detail.includes(`href="${links[(index + 1) % links.length]}"`));
         const presentation = presentationFor(entry)[lang];
         assert.ok(detail.includes(entry['description_' + lang]));
         assert.ok(detail.includes(presentation.action));
@@ -225,7 +229,7 @@ test('First release adds only Romy and preserves edits, deletions and pre-existi
   } finally { demo.close(); draft.close(); }
 });
 
-test('Romy and SNV link only to published records in the current language', async () => {
+test('SNV links to published Romy pages without a return link on Romy', async () => {
   const demo = createStore(':memory:');
   const { app } = createApp({ store: demo, env: { NODE_ENV: 'test', BASE_URL: origin } });
   const listener = app.listen(0, '127.0.0.1');
@@ -233,7 +237,6 @@ test('Romy and SNV link only to published records in the current language', asyn
   const host = 'http://127.0.0.1:' + listener.address().port;
   const read = async path => (await fetch(host + path)).text();
   try {
-    const snv = demo.bySlug('snv');
     const romy = { ...agencyApps.find(item => item.slug === 'romy'), category: 'web', position: 0 };
     const id = demo.apps.save({ ...romy, published: 0 });
     for (const prefix of ['', '/en']) {
@@ -242,16 +245,13 @@ test('Romy and SNV link only to published records in the current language', asyn
       demo.apps.save({ ...romy, published: 1 }, id);
       assert.ok((await read(client)).includes(`href="${detail}"`));
       const html = await read(detail);
-      assert.ok(html.includes(`href="${client}"`));
+      assert.doesNotMatch(html, /href="(?:\/en)?\/clients\/snv"/);
       assert.match(html, /<a class="button" href="#contact">(?:Déployer Romy dans mon entreprise|Bring Romy to my company)/);
       assert.match(html, prefix ? /computer or phone/ : /ordinateur ou sur téléphone/);
       assert.match(html, /<textarea name="message"[^>]*>[^<]*Romy[^<]*<\/textarea>/);
       assert.match(html, /src="\/media\/romy-mobile.webp"/);
       assert.match(html, /value="logiciels-sur-mesure" selected/);
       assert.equal(html.match(/name="romy-step"/g).length, 3);
-      demo.save({ ...snv, published: 0 }, snv.id);
-      assert.ok(!(await read(detail)).includes(client));
-      demo.save(snv, snv.id);
       demo.apps.save({ ...romy, published: 0 }, id);
     }
   } finally { listener.close(); demo.close(); }
