@@ -5,7 +5,8 @@ import { resolve, join } from 'node:path';
 import { existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createStore } from './store.js';
-import { publishRomyOnce } from './agency-apps.js';
+import { presentationFor, publishRomyOnce } from './agency-apps.js';
+import { demoPage } from './romy.js';
 import { renderPage, escape } from './views.js';
 import { adminPage } from './admin-views.js';
 import { services, paths, tempotron } from './content.js';
@@ -45,6 +46,16 @@ export function createApp(overrides = {}) {
       return res.redirect(301, canonicalUrl.origin + req.originalUrl);
     }
     next();
+  });
+  app.get(['/apps/:slug/demo', '/en/apps/:slug/demo'], (req, res, next) => {
+    const record = store.apps.bySlug(req.params.slug);
+    if (!record || presentationFor(record)?.theme !== 'romy') return next();
+    res.set({
+      'Cache-Control': 'no-store',
+      'X-Robots-Tag': 'noindex',
+      'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
+    });
+    res.send(demoPage(req.path.startsWith('/en/') ? 'en' : 'fr', record.slug));
   });
   app.use('/uploads', express.static(uploadDir, { maxAge: '30d', immutable: true, dotfiles: 'deny', index: false }));
   app.use(express.static(join(root, 'public'), { maxAge: '1h', dotfiles: 'deny', index: false }));

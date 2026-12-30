@@ -1,0 +1,54 @@
+:root { --trial-height: 60px; }
+.trial {
+  position: sticky; top: 0; z-index: 31;
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  align-items: center; gap: 8px; height: var(--trial-height);
+  background: #12344c; color: #f3fbff;
+  padding-inline: clamp(14px, 2.5vw, 42px); font-size: 13px;
+}
+.trial-loading { text-align: center; margin: 15vh auto; }
+.trial button, .trial a {
+  font: inherit; font-weight: 650; color: inherit; background: none;
+  border: none; text-decoration: none; padding: 0; min-height: 40px;
+  display: inline-flex; align-items: center; cursor: pointer;
+}
+.trial :focus-visible { outline: 2px solid #ace9ff; outline-offset: 3px; }
+.trial-back { justify-self: start; }
+.trial-reset { justify-self: end; }
+.trial :is(.trial-back,.trial-reset):hover { text-decoration: underline; text-underline-offset: 4px; }
+.trial-roles { display: flex; padding: 3px; border-radius: 9px; background: #244b66; }
+.trial-roles button { min-height: 35px; border-radius: 6px; padding: 0 22px; justify-content: center; }
+.trial-roles button:hover { background: #345f7b; }
+.trial-roles button[aria-pressed=true] { color: #103955; background: #effaff; }
+.shell { min-height: calc(100dvh - var(--trial-height)); }
+.sidebar { top: var(--trial-height); overflow-y: auto; padding-top: 20px; }
+.sidebar-bottom { padding-top: 14px; }
+.topbar .demo-pill { display: none; }
+.trial-tip { display: flex; align-items: start; gap: 10px; padding: 14px 18px; margin-bottom: 24px;
+  border: 1px solid var(--line); background: var(--soft); border-radius: 8px;
+  font-size: 13px; color: var(--ink); line-height: 1.65; }
+.trial-tip svg { flex: none; width: 18px; margin-top: 2px; color: var(--forest); }
+.trial-tip small { display: block; color: var(--muted); font-size: 12px; }
+@media (max-width: 700px) {
+  :root { --trial-height: 94px; }
+  .trial { grid-template-columns: 1fr 1fr; gap: 0; padding-bottom: 10px; font-size: 12px; }
+  .trial-roles { grid-row: 2; grid-column: 1/-1; }
+  .trial-roles button { flex: 1; padding-inline: 4px; }
+  .trial-tip { font-size: 12px; padding: 10px 12px; margin-bottom: 18px; }
+  .trial-tip small { font-size: 11px; }
+}
+@media (max-width: 1150px) {
+  .data-table.request-table, .request-table tbody { display: block; min-width: 0; width: 100%; }
+  .request-table thead { position: absolute; clip-path: inset(50%); height: 1px; overflow: hidden; }
+  .request-table tbody tr { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; padding: 14px; gap: 8px; border-bottom: 1px solid var(--line); }
+  .data-table.request-table td { border: 0; padding: 0; height: auto; width: auto; min-width: 0; white-space: normal; font-size: 12px; }
+  .request-table td:first-child { grid-column: 1; }
+  .request-table td:nth-child(2) { grid-row: 2; grid-column: 1/-1; }
+  .request-table td:nth-child(3) { display: none; }
+  .request-table td:nth-child(6) { grid-column: 2; grid-row: 1; }
+  .request-table td:nth-child(7) { grid-column: 1/-1; }
+  .request-table .table-actions button { min-height: 38px; width: auto; flex: 1; }
+  .request-table [data-action=approve]::after { content: "Valider"; }
+  .request-table [data-action=refuse]::after { content: "Refuser"; }
+  .request-table .table-person strong { overflow-wrap: anywhere; }
+}

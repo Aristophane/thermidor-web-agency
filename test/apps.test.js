@@ -242,10 +242,23 @@ test('SNV links to published Romy pages without a return link on Romy', async ()
     for (const prefix of ['', '/en']) {
       const client = prefix + '/clients/snv', detail = prefix + '/apps/romy';
       assert.ok(!(await read(client)).includes(detail));
+      assert.equal((await fetch(host + detail + '/demo')).status, 404);
       demo.apps.save({ ...romy, published: 1 }, id);
       assert.ok((await read(client)).includes(`href="${detail}"`));
       const html = await read(detail);
       assert.doesNotMatch(html, /href="(?:\/en)?\/clients\/snv"/);
+      assert.ok(html.includes(`href="${detail}/demo"`));
+      const trial = await fetch(host + detail + '/demo');
+      assert.equal(trial.status, 200);
+      assert.equal(trial.headers.get('x-robots-tag'), 'noindex');
+      const policy = trial.headers.get('content-security-policy');
+      assert.match(policy, /connect-src 'none'/);
+      assert.match(policy, /form-action 'none'/);
+      const demoHtml = await trial.text();
+      assert.ok(demoHtml.includes(`href="${detail}"`));
+      assert.equal(demoHtml.match(/data-profile=/g).length, 3);
+      assert.doesNotMatch(demoHtml, /type="password"|\/api\//);
+      assert.equal((await fetch(host + '/romy-demo/app.js')).status, 200);
       assert.match(html, /<a class="button" href="#contact">(?:Déployer Romy dans mon entreprise|Bring Romy to my company)/);
       assert.match(html, prefix ? /computer or phone/ : /ordinateur ou sur téléphone/);
       assert.match(html, /<textarea name="message"[^>]*>[^<]*Romy[^<]*<\/textarea>/);

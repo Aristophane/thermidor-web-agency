@@ -69,3 +69,35 @@ export function romyStory(lang) {
     </div>
   </section>`;
 }
+export function demoPage(lang, slug) {
+  const back = (lang === 'en' ? '/en/apps/' : '/apps/') + encodeURIComponent(slug);
+  return `<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0075BD">
+  <title>Essayer Romy · Démo interactive — Thermidor</title>
+  <link rel="icon" href="/romy-demo/favicon.svg">
+  <link rel="stylesheet" href="/romy-demo/styles.css">
+  <link rel="stylesheet" href="/romy-demo/rights.css">
+  <link rel="stylesheet" href="/romy-demo/demo.css">
+  <script type="module" src="/romy-demo/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header class="trial">
+    <a href="${back}" class="trial-back">← Quitter la démo</a>
+    <div class="trial-roles" role="group" aria-label="Changer de profil">
+      <button type="button" data-profile="2" aria-pressed="true">Salarié</button>
+      <button type="button" data-profile="1" aria-pressed="false">Manager</button>
+      <button type="button" data-profile="9" aria-pressed="false">RH</button>
+    </div>
+    <button class="trial-reset" type="button">↻ Réinitialiser</button>
+  </header>
+  <div id="app"><p class="trial-loading">Ouverture de la démo…</p></div>
+  <div id="overlay"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>`;
+}
