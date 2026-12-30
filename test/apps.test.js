@@ -181,6 +181,12 @@ test('App pages use editable bilingual copy, contextual actions and only publish
         assert.ok(detail.includes(presentation.action));
         const destination = ['pepeleprospecteur', 'romy'].includes(entry.slug) ? links[index] + '/demo'
           : entry.slug === 'tempotron' ? '#downloads' : entry.url;
+        const detailPath = path.slice(host.length) + '/' + entry.slug;
+        const card = [...list.matchAll(/<article class="app-[^"]+">([\s\S]*?)<\/article>/g)]
+          .find(match => match[1].includes(`class="app-entry" href="${detailPath}"`))[1];
+        const imagePath = destination === '#downloads' ? detailPath + destination : destination;
+        assert.ok(card.includes(`<a class="app-art" href="${imagePath}"`), entry.slug);
+        assert.match(card, /<a class="app-art"[^>]*><img[^]*?<\/a>\s*<a class="app-entry"[^>]*>[^]*?<h3>/);
         assert.ok(detail.includes(`<a class="app-art" href="${destination}"`), entry.slug);
         assert.ok(detail.includes(`<a class="button" href="${destination}"`));
         if (['chords', 'pepeleprospecteur'].includes(entry.slug)) {
@@ -269,7 +275,7 @@ test('SNV links to published Romy pages without a return link on Romy', async ()
       demo.apps.save({ ...romy, published: 1 }, id);
       const catalogue = await read(prefix + '/apps');
       assert.ok(catalogue.includes(`class="app-entry" href="${detail}"`));
-      assert.ok(catalogue.includes(`class="button romy-quick-demo" href="${detail}/demo">${prefix ? 'Try the demo (FR)' : 'Tester la démo'}`));
+      assert.ok(catalogue.includes(`class="button romy-quick-demo">${prefix ? 'Try the demo (FR)' : 'Tester la démo'}`));
       assert.ok((await read(client)).includes(`href="${detail}"`));
       const html = await read(detail);
       assert.doesNotMatch(html, /href="(?:\/en)?\/clients\/snv"/);

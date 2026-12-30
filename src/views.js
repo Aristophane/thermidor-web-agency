@@ -79,18 +79,38 @@ function portfolioMedia(item, collection, lang) {
   };
 }
 
+function portfolioAction(app, lang, collection, { theme, info }, downloadBase = '') {
+  const c = copy[lang], fr = lang === 'fr', base = paths[lang][collection];
+  const isApp = collection === 'apps';
+  const downloads = isApp && app.url === tempotron.url.href;
+  const demo = theme === 'network' || theme === 'romy';
+  const link = demo ? `href="${base}/${escape(app.slug)}/demo"`
+    : downloads ? `href="${downloadBase}#downloads"`
+    : `href="${escape(app.url)}" target="_blank" rel="noopener noreferrer"`;
+  const actionLabel = theme === 'romy' ? (fr ? 'Tester la démo' : 'Try the demo (FR)')
+    : info?.action || (isApp ? c.appVisit : c.visit);
+  const arrow = `<span aria-hidden="true">${demo ? '→' : downloads ? '↓' : '↗'}</span>`;
+  return { link, actionLabel, arrow, downloads };
+}
+
 function portfolioCard({ app, specialty }, lang, lazy, collection = 'apps', heading = 'h3') {
-  const { theme, src, mobile = '' } = portfolioMedia(app, collection, lang);
+  const media = portfolioMedia(app, collection, lang);
+  const { theme, src, mobile = '' } = media;
   const title = escape(app.title);
   const href = paths[lang][collection] + '/' + escape(app.slug);
+  const images = `<img src="${escape(src)}" alt="" ${imageSize(app.image)} ${lazy ? 'loading="lazy"' : ''}>${mobile}`;
+  const caption = `<div class="app-caption"><div>${specialty ? `<p class="eyebrow">${escape(specialty)}</p>` : ''}
+    <${heading}>${title}</${heading}><p>${escape(app['subtitle_' + lang])}</p></div><span aria-hidden="true">↗</span>
+  </div>`;
+  const entry = content => `<a class="app-entry" href="${href}" aria-label="${title}">${content}</a>`;
+  if (collection !== 'apps') {
+    return `<article class="app-${theme}">${entry(`<div class="app-art">${images}</div>${caption}`)}</article>`;
+  }
+  const { link, actionLabel, arrow } = portfolioAction(app, lang, collection, media, href);
+  const badge = theme === 'romy' ? `<div class="button romy-quick-demo">${actionLabel}${arrow}</div>` : '';
   return `<article class="app-${theme}">
-    <a class="app-entry" href="${href}" aria-label="${title}">
-      <div class="app-art"><img src="${escape(src)}" alt="" ${imageSize(app.image)} ${lazy ? 'loading="lazy"' : ''}>${mobile}</div>
-      <div class="app-caption"><div>${specialty ? `<p class="eyebrow">${escape(specialty)}</p>` : ''}
-        <${heading}>${title}</${heading}><p>${escape(app['subtitle_' + lang])}</p></div><span aria-hidden="true">↗</span>
-      </div>
-    </a>
-    ${theme === 'romy' ? `<a class="button romy-quick-demo" href="${href}/demo">${lang === 'fr' ? 'Tester la démo' : 'Try the demo (FR)'}<span aria-hidden="true">→</span></a>` : ''}
+    <a class="app-art" ${link} aria-label="${actionLabel} — ${title}">${images}${badge}</a>
+    ${entry(caption)}
   </article>`;
 }
 
@@ -110,17 +130,11 @@ function appCatalogue(apps, lang) {
 function portfolioDetail(app, entries, lang, collection, apps) {
   const c = copy[lang], fr = lang === 'fr', base = paths[lang][collection];
   const isApp = collection === 'apps';
-  const { theme, info, src, mobile = '' } = portfolioMedia(app, collection, lang);
+  const media = portfolioMedia(app, collection, lang);
+  const { theme, info, src, mobile = '' } = media;
   const title = escape(app.title);
-  const downloads = isApp && app.url === tempotron.url.href;
   const hideBooking = !isApp && (app.slug === 'boillot-and-co' || app.url === 'https://rdv.boillotandco.fr/');
-  const demo = theme === 'network' || theme === 'romy';
-  const link = demo ? `href="${base}/${escape(app.slug)}/demo"`
-    : downloads ? 'href="#downloads"'
-    : `href="${escape(app.url)}" target="_blank" rel="noopener noreferrer"`;
-  const actionLabel = theme === 'romy' ? (fr ? 'Tester la démo' : 'Try the demo (FR)')
-    : info?.action || (isApp ? c.appVisit : c.visit);
-  const arrow = `<span aria-hidden="true">${demo ? '→' : downloads ? '↓' : '↗'}</span>`;
+  const { link, actionLabel, arrow, downloads } = portfolioAction(app, lang, collection, media);
   const button = `<a class="button" ${link}>${actionLabel}${arrow}</a>`;
   const action = hideBooking ? '' : theme === 'network'
     ? `<div class="prospect-actions">
@@ -341,5 +355,5 @@ export function renderPage({ lang = 'fr', page = 'home', projects = [], apps = [
   const jsonLd = [{ '@context': 'https://schema.org', '@type': 'Organization', '@id': `${baseUrl}/#organization`, name: 'Thermidor', url: baseUrl, email: 'contact@thermidor-agence-web.fr', areaServed: ['Lille', 'France', 'Europe'], knowsAbout: ['Web development', 'Software development', 'Mobile applications', 'SEO', 'AI integration', 'Project governance'] }];
   if (page === 'service') jsonLd.push({ '@context': 'https://schema.org', '@type': 'Service', name: service.title[i], description, provider: { '@id': `${baseUrl}/#organization` }, areaServed: ['France', 'Europe'], url: baseUrl + current });
   if (page !== 'home' && page !== '404') jsonLd.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: lang === 'fr' ? 'Accueil' : 'Home', item: baseUrl + p.home }, { '@type': 'ListItem', position: 2, name: title.split(' — ')[0], item: baseUrl + current }] });
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="theme-color" content="#f7f7f2">${page === '404' ? '<meta name="robots" content="noindex">' : ''}<link rel="canonical" href="${baseUrl + current}"><link rel="alternate" hreflang="${lang}" href="${baseUrl + current}"><link rel="alternate" hreflang="${lang === 'fr' ? 'en' : 'fr'}" href="${baseUrl + alternate}"><link rel="alternate" hreflang="x-default" href="${baseUrl + (lang === 'fr' ? current : alternate)}"><meta property="og:type" content="website"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${baseUrl + current}"><meta property="og:locale" content="${lang === 'fr' ? 'fr_FR' : 'en_GB'}"><meta property="og:image" content="${baseUrl}/media/social.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"><link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css?v=9">${['home', 'projects', 'project', 'apps', 'app', 'services', 'service'].includes(page) ? '<link rel="stylesheet" href="/apps.css?v=12">' : ''}${['home', 'services', 'service'].includes(page) ? '<link rel="stylesheet" href="/expertise.css?v=1">' : ''}<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script><script src="/site.js?v=3" defer></script></head><body><a class="skip-link" href="#main">${lang === 'fr' ? 'Aller au contenu' : 'Skip to content'}</a><header class="site-header"><a class="brand" href="${p.home}" aria-label="Thermidor — ${lang === 'fr' ? 'Accueil' : 'Home'}">${mark}<span>thermidor<span class="brand-period">.</span></span></a><nav class="desktop-nav" aria-label="${lang === 'fr' ? 'Navigation principale' : 'Main navigation'}">${navigation.map((key, n) => `<a href="${p[key]}"${isCurrent(key) ? ' aria-current="page"' : ''}>${c.nav[n]}</a>`).join('')}</nav><div class="header-actions"><a class="language" href="${alternate}" lang="${lang === 'fr' ? 'en' : 'fr'}" aria-label="FR / EN · ${lang === 'fr' ? 'Read this page in English' : 'Lire cette page en français'}"><span class="${lang === 'fr' ? 'active' : ''}">FR</span><span class="lang-divider">/</span><span class="${lang === 'en' ? 'active' : ''}">EN</span></a><a class="header-contact" href="${p.contact}">${lang === 'fr' ? 'Un projet ?' : 'A project?'} ${thermidorIcon}</a><button class="menu-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="${c.menu}">${menuIcon}</button></div></header><nav class="mobile-nav" id="mobile-nav" aria-label="${lang === 'fr' ? 'Navigation mobile' : 'Mobile navigation'}" hidden>${[...navigation, 'contact'].map((key, n) => `<a href="${p[key]}"${isCurrent(key) ? ' aria-current="page"' : ''}>${c.nav[n] || c.contact} ${thermidorIcon}</a>`).join('')}</nav><main id="main">${body}</main><footer class="site-footer"><div class="footer-top"><a class="brand" href="${p.home}">${mark}<span>thermidor.</span></a><p>${c.footer}</p><div><a href="${p.services}">${c.nav[0]}</a><a href="${p.projects}">${c.nav[1]}</a><a href="${p.apps}">${c.nav[2]}</a><a href="${p.about}">${c.nav[3]}</a><a href="${p.contact}">Contact</a></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} Thermidor. ${c.rights}</span><span>${c.location}</span><div><a href="${p.legal}">${c.legal}</a><a href="${p.privacy}">${c.privacy}</a><a href="#top" data-back-top aria-label="${lang === 'fr' ? 'Retour en haut' : 'Back to top'}">↑</a></div></div></footer></body></html>`;
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="theme-color" content="#f7f7f2">${page === '404' ? '<meta name="robots" content="noindex">' : ''}<link rel="canonical" href="${baseUrl + current}"><link rel="alternate" hreflang="${lang}" href="${baseUrl + current}"><link rel="alternate" hreflang="${lang === 'fr' ? 'en' : 'fr'}" href="${baseUrl + alternate}"><link rel="alternate" hreflang="x-default" href="${baseUrl + (lang === 'fr' ? current : alternate)}"><meta property="og:type" content="website"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${baseUrl + current}"><meta property="og:locale" content="${lang === 'fr' ? 'fr_FR' : 'en_GB'}"><meta property="og:image" content="${baseUrl}/media/social.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"><link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css?v=9">${['home', 'projects', 'project', 'apps', 'app', 'services', 'service'].includes(page) ? '<link rel="stylesheet" href="/apps.css?v=13">' : ''}${['home', 'services', 'service'].includes(page) ? '<link rel="stylesheet" href="/expertise.css?v=1">' : ''}<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script><script src="/site.js?v=3" defer></script></head><body><a class="skip-link" href="#main">${lang === 'fr' ? 'Aller au contenu' : 'Skip to content'}</a><header class="site-header"><a class="brand" href="${p.home}" aria-label="Thermidor — ${lang === 'fr' ? 'Accueil' : 'Home'}">${mark}<span>thermidor<span class="brand-period">.</span></span></a><nav class="desktop-nav" aria-label="${lang === 'fr' ? 'Navigation principale' : 'Main navigation'}">${navigation.map((key, n) => `<a href="${p[key]}"${isCurrent(key) ? ' aria-current="page"' : ''}>${c.nav[n]}</a>`).join('')}</nav><div class="header-actions"><a class="language" href="${alternate}" lang="${lang === 'fr' ? 'en' : 'fr'}" aria-label="FR / EN · ${lang === 'fr' ? 'Read this page in English' : 'Lire cette page en français'}"><span class="${lang === 'fr' ? 'active' : ''}">FR</span><span class="lang-divider">/</span><span class="${lang === 'en' ? 'active' : ''}">EN</span></a><a class="header-contact" href="${p.contact}">${lang === 'fr' ? 'Un projet ?' : 'A project?'} ${thermidorIcon}</a><button class="menu-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="${c.menu}">${menuIcon}</button></div></header><nav class="mobile-nav" id="mobile-nav" aria-label="${lang === 'fr' ? 'Navigation mobile' : 'Mobile navigation'}" hidden>${[...navigation, 'contact'].map((key, n) => `<a href="${p[key]}"${isCurrent(key) ? ' aria-current="page"' : ''}>${c.nav[n] || c.contact} ${thermidorIcon}</a>`).join('')}</nav><main id="main">${body}</main><footer class="site-footer"><div class="footer-top"><a class="brand" href="${p.home}">${mark}<span>thermidor.</span></a><p>${c.footer}</p><div><a href="${p.services}">${c.nav[0]}</a><a href="${p.projects}">${c.nav[1]}</a><a href="${p.apps}">${c.nav[2]}</a><a href="${p.about}">${c.nav[3]}</a><a href="${p.contact}">Contact</a></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} Thermidor. ${c.rights}</span><span>${c.location}</span><div><a href="${p.legal}">${c.legal}</a><a href="${p.privacy}">${c.privacy}</a><a href="#top" data-back-top aria-label="${lang === 'fr' ? 'Retour en haut' : 'Back to top'}">↑</a></div></div></footer></body></html>`;
 }
