@@ -200,7 +200,11 @@ test('App pages use editable bilingual copy, contextual actions and only publish
           const demoPath = path + '/' + entry.slug + '/demo';
           assert.ok(detail.includes('href="' + demoPath.slice(host.length) + '"'));
           assert.match(detail, /href="#access"/);
-          assert.match(detail, /name="need" value="pepeleprospecteur"/);
+          const access = detail.split('id="access"')[1].split('</form>')[0];
+          assert.match(access, /name="need" value="pepeleprospecteur"/);
+          assert.match(access, /name="company" autocomplete="organization"/);
+          assert.match(access, /name="phone" type="tel" autocomplete="tel"/);
+          assert.match(access, /<textarea name="message" required minlength="20"/);
           assert.doesNotMatch(detail, /prospect-demo\.js|id="tour"/);
           const standalone = await fetch(demoPath);
           assert.equal(standalone.status, 200);

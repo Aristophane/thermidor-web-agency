@@ -41,7 +41,15 @@ test('Client pages pair desktop and phone captures and follow the published orde
     const base = lang === 'fr' ? '/clients' : '/en/clients';
     const list = renderPage({ page: 'projects', projects, lang, baseUrl });
     for (const [index, project] of projects.entries()) {
-      assert.ok(list.includes(`href="${base}/${project.slug}"`));
+      const card = [...list.matchAll(/<article class="app-[^"]+">([\s\S]*?)<\/article>/g)]
+        .find(match => match[1].includes(`class="app-entry" href="${base}/${project.slug}"`))[1];
+      assert.match(card, /<a class="app-entry"[^>]*><div class="app-caption">.*?<h2>/s);
+      if (project.slug === 'boillot-and-co') {
+        assert.doesNotMatch(card, /rdv\.boillotandco\.fr|<a class="app-art"/);
+      } else {
+        assert.ok(card.includes(`<a class="app-art" href="${project.url}" target="_blank" rel="noopener noreferrer"`));
+        assert.match(card, /<a class="app-art"[^>]*><img.*?class="client-phone".*?<\/a><a class="app-entry"/s);
+      }
       assert.ok(list.includes(project['subtitle_' + lang]));
       const detail = renderPage({ page: 'project', projects, project, lang, baseUrl });
       const next = projects[(index + 1) % projects.length];

@@ -118,11 +118,15 @@ try {
     if ([1440,768].includes(width)) {
       await page.locator('#access [name="name"]').fill('Demo');
       await page.locator('#access [name="email"]').fill('demo@example.com');
+      await page.locator('#access [name="company"]').fill('Demo Company');
+      await page.locator('#access [name="phone"]').fill('+33 1 00 00 00 00');
+      await page.locator('#access [name="message"]').fill('I would like to try the prospecting tool.');
       await page.locator('#access button').click();
       await page.locator('#access .form-status.success').waitFor();
       assert.equal(emails.at(-2).to, CONTACT_ADDRESS);
       assert.match(emails.at(-2).subject, /PepeLeProspecteur/);
       assert.equal(emails.at(-1).to.address, 'demo@example.com');
+      for (const mail of emails.slice(-2)) assert.ok(mail.text.includes('+33 1 00 00 00 00'));
     }
     console.log('Verified at', width);
   }

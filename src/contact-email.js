@@ -9,7 +9,7 @@ const translations = {
     subject: 'Merci pour votre message', heading: 'Merci pour<br>votre message.',
     hello: 'Bonjour', thanks: 'Merci de nous avoir contactés. Nous vous répondrons dès que possible.',
     intro: 'En attendant, retrouvez ci-dessous une copie de votre demande.',
-    copy: 'Copie de votre message', name: 'Nom', email: 'Email', company: 'Entreprise', topic: 'Sujet',
+    copy: 'Copie de votre message', name: 'Nom', email: 'Email', phone: 'Téléphone', company: 'Entreprise', topic: 'Sujet',
     closing: 'Une précision à ajouter ?', write: 'Écrivez-nous',
     signature: 'À bientôt,', team: 'Thermidor', tagline: 'Du sens dans les idées. Du soin dans le digital.',
     note: 'Cet email fait suite à une demande envoyée depuis le formulaire de contact Thermidor. Une copie est adressée à l’email renseigné dans le formulaire.'
@@ -18,14 +18,14 @@ const translations = {
     subject: 'Thank you for your message', heading: 'Thank you for<br>your message.',
     hello: 'Hello', thanks: 'Thank you for getting in touch. We will get back to you as soon as possible.',
     intro: 'In the meantime, you will find a copy of your enquiry below.',
-    copy: 'A copy of your message', name: 'Name', email: 'Email', company: 'Company', topic: 'Subject',
+    copy: 'A copy of your message', name: 'Name', email: 'Email', phone: 'Phone', company: 'Company', topic: 'Subject',
     closing: 'Anything you would like to add?', write: 'Email us',
     signature: 'Speak soon,', team: 'Thermidor', tagline: 'Purpose in every idea. Care in every detail.',
     note: 'This email follows an enquiry submitted through the Thermidor contact form. A copy is sent to the email address provided in the form.'
   }
 };
 
-export function contactEmail({ name, email, company = '', message, topic, lang = 'fr', from, audience = 'visitor' }) {
+export function contactEmail({ name, email, phone = '', company = '', message, topic, lang = 'fr', from, audience = 'visitor' }) {
   const agency = audience === 'agency';
   const language = !agency && lang === 'en' ? 'en' : 'fr';
   const c = agency ? {
@@ -40,7 +40,7 @@ export function contactEmail({ name, email, company = '', message, topic, lang =
   const visitor = { name: name.trim(), address: email.trim() };
   const greeting = agency ? 'Bonjour,' : `${c.hello} ${visitor.name},`;
   const replyAddress = agency ? visitor.address : CONTACT_ADDRESS;
-  const details = [[c.name, visitor.name], [c.email, visitor.address], ...(company.trim() ? [[c.company, company.trim()]] : []), [c.topic, topic]];
+  const details = [[c.name, visitor.name], [c.email, visitor.address], ...(phone.trim() ? [[c.phone, phone.trim()]] : []), ...(company.trim() ? [[c.company, company.trim()]] : []), [c.topic, topic]];
   const body = message.trim();
   const text = `${greeting}\n\n${c.thanks}\n${c.intro}\n\n${c.copy}\n${'—'.repeat(24)}\n${details.map(([key, value]) => `${key} : ${value}`).join('\n')}\n\n${body}${agency ? '' : `\n\n${c.signature}\n${c.team}`}\n\n${c.closing} ${replyAddress}\n\n${c.note}`;
   const rows = details.map(([key, value]) => `<tr><td valign="top" width="100" style="padding:6px 12px 6px 0;font-size:12px;line-height:20px;color:#666a60;">${escape(key)}</td><td valign="top" style="padding:6px 0;font-size:13px;line-height:20px;color:#242820;word-break:break-word;overflow-wrap:anywhere;">${escape(value)}</td></tr>`).join('');

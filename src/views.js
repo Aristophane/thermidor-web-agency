@@ -82,6 +82,7 @@ function portfolioMedia(item, collection, lang) {
 function portfolioAction(app, lang, collection, { theme, info }, downloadBase = '') {
   const c = copy[lang], fr = lang === 'fr', base = paths[lang][collection];
   const isApp = collection === 'apps';
+  const hideBooking = !isApp && (app.slug === 'boillot-and-co' || app.url === 'https://rdv.boillotandco.fr/');
   const downloads = isApp && app.url === tempotron.url.href;
   const demo = theme === 'network' || theme === 'romy';
   const link = demo ? `href="${base}/${escape(app.slug)}/demo"`
@@ -90,10 +91,10 @@ function portfolioAction(app, lang, collection, { theme, info }, downloadBase = 
   const actionLabel = theme === 'romy' ? (fr ? 'Tester la démo' : 'Try the demo (FR)')
     : info?.action || (isApp ? c.appVisit : c.visit);
   const arrow = `<span aria-hidden="true">${demo ? '→' : downloads ? '↓' : '↗'}</span>`;
-  return { link, actionLabel, arrow, downloads };
+  return { link, actionLabel, arrow, downloads, hideBooking };
 }
 
-function portfolioCard({ app, specialty }, lang, lazy, collection = 'apps', heading = 'h3') {
+function portfolioCard({ app, specialty }, lang, lazy, collection = 'apps', heading = 'h3', home = false) {
   const media = portfolioMedia(app, collection, lang);
   const { theme, src, mobile = '' } = media;
   const title = escape(app.title);
@@ -103,15 +104,15 @@ function portfolioCard({ app, specialty }, lang, lazy, collection = 'apps', head
     <${heading}>${title}</${heading}><p>${escape(app['subtitle_' + lang])}</p></div><span aria-hidden="true">↗</span>
   </div>`;
   const entry = content => `<a class="app-entry" href="${href}" aria-label="${title}">${content}</a>`;
-  if (collection !== 'apps') {
+  if (home) {
     return `<article class="app-${theme}">${entry(`<div class="app-art">${images}</div>${caption}`)}</article>`;
   }
-  const { link, actionLabel, arrow } = portfolioAction(app, lang, collection, media, href);
+  const { link, actionLabel, arrow, hideBooking } = portfolioAction(app, lang, collection, media, href);
   const badge = theme === 'romy' ? `<div class="button romy-quick-demo">${actionLabel}${arrow}</div>` : '';
-  return `<article class="app-${theme}">
-    <a class="app-art" ${link} aria-label="${actionLabel} — ${title}">${images}${badge}</a>
-    ${entry(caption)}
-  </article>`;
+  const artwork = hideBooking
+    ? `<div class="app-art">${images}</div>`
+    : `<a class="app-art" ${link} aria-label="${actionLabel} — ${title}">${images}${badge}</a>`;
+  return `<article class="app-${theme}">${artwork}${entry(caption)}</article>`;
 }
 
 function appCatalogue(apps, lang) {
@@ -133,8 +134,7 @@ function portfolioDetail(app, entries, lang, collection, apps) {
   const media = portfolioMedia(app, collection, lang);
   const { theme, info, src, mobile = '' } = media;
   const title = escape(app.title);
-  const hideBooking = !isApp && (app.slug === 'boillot-and-co' || app.url === 'https://rdv.boillotandco.fr/');
-  const { link, actionLabel, arrow, downloads } = portfolioAction(app, lang, collection, media);
+  const { link, actionLabel, arrow, downloads, hideBooking } = portfolioAction(app, lang, collection, media);
   const button = `<a class="button" ${link}>${actionLabel}${arrow}</a>`;
   const action = hideBooking ? '' : theme === 'network'
     ? `<div class="prospect-actions">
@@ -178,7 +178,7 @@ function portfolioDetail(app, entries, lang, collection, apps) {
 function projectGrid(projects, lang, home = false) {
   if (!projects.length) return `<p class="listing-empty">${lang === 'fr' ? 'De nouveaux projets à découvrir prochainement.' : 'New projects coming soon.'}</p>`;
   return `<div class="app-grid client-grid">${projects.map((app, index) => portfolioCard(
-    { app, specialty: app['sector_' + lang] }, lang, home || index > 2, 'projects', home ? 'h3' : 'h2'
+    { app, specialty: app['sector_' + lang] }, lang, home || index > 2, 'projects', home ? 'h3' : 'h2', home
   )).join('')}</div>`;
 }
 
@@ -273,8 +273,17 @@ function accessSection(lang, token, title) {
     <form class="contact-form" action="/api/contact" method="post">
       ${contactFields(lang, token)}
       <input type="hidden" name="need" value="pepeleprospecteur">
-      <label>${c.name}<input name="name" autocomplete="name" required maxlength="120"></label>
-      <label>${fr ? 'Adresse email du compte Google' : 'Google account email'}<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+      <div class="form-row">
+        <label>${c.name}<input name="name" autocomplete="name" required maxlength="120" placeholder="${fr ? 'Votre nom complet' : 'Your full name'}"></label>
+        <label>${fr ? 'Adresse email du compte Google' : 'Google account email'}<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="${fr ? 'vous@entreprise.fr' : 'you@company.com'}"></label>
+      </div>
+      <div class="form-row">
+        <label>${c.company}<input name="company" autocomplete="organization" maxlength="160" placeholder="${fr ? 'Le nom de votre entreprise' : 'Your company name'}"></label>
+        <label>${c.phone}<input name="phone" type="tel" autocomplete="tel" maxlength="50" placeholder="${fr ? 'Votre numéro de téléphone' : 'Your phone number'}"></label>
+      </div>
+      <label>${fr ? 'Votre message (20 caractères minimum)' : 'Your message (at least 20 characters)'}
+        <textarea name="message" required minlength="20" maxlength="5000" rows="3" placeholder="${fr ? 'Comment souhaitez-vous utiliser PepeLeProspecteur ?' : 'How would you like to use PepeLeProspecteur?'}"></textarea>
+      </label>
       <p class="form-privacy">${c.privacyForm} <a href="${paths[lang].privacy}">${c.privacy}</a>.</p>
       <button class="button" type="submit">${fr ? 'Envoyer ma demande' : 'Send request'}${thermidorIcon}</button>
       <div class="form-status" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div>
@@ -347,7 +356,7 @@ export function renderPage({ lang = 'fr', page = 'home', projects = [], apps = [
   } else if (page === 'privacy' || page === 'legal') {
     title = `${page === 'privacy' ? c.privacy : c.legal} — Thermidor`; description = title;
     const missing = lang === 'fr' ? 'Information en cours de renseignement.' : 'Information being completed.';
-    body = `<header class="page-header compact">${label('Thermidor')}<h1>${page === 'privacy' ? c.privacy : c.legal}</h1></header><section class="section prose">${page === 'privacy' ? (lang === 'fr' ? `<h2>Vos demandes de contact</h2><p>Le formulaire transmet votre nom, votre email, votre entreprise si renseignée, le sujet et votre message à Thermidor pour répondre à votre demande. Ces informations ne sont pas utilisées à des fins publicitaires.</p><h2>Conservation et accès</h2><p>Les messages sont transmis à notre messagerie via Mailjet. Une copie est envoyée à l’adresse email renseignée dans le formulaire. Leur durée de conservation dépend du suivi de votre demande. Vous pouvez demander l’accès, la rectification ou la suppression de vos informations à contact@thermidor-agence-web.fr.</p><h2>Cookies et services externes</h2><p>Le site ne charge aucun outil de suivi publicitaire ou de mesure d’audience. Un cookie de session nécessaire est utilisé uniquement dans l’espace d’administration. Les polices et les images sont hébergées avec le site.</p>` : `<h2>Contact enquiries</h2><p>The form sends your name, email, company if supplied, topic and message to Thermidor so we can respond to your enquiry. This information is not used for advertising.</p><h2>Retention and access</h2><p>Messages are sent to our mailbox through Mailjet. A copy is sent to the email address supplied in the form. Retention depends on the follow-up to your enquiry. To request access, correction or deletion of your information, email contact@thermidor-agence-web.fr.</p><h2>Cookies and external services</h2><p>This website loads no advertising or analytics trackers. A necessary session cookie is used only in the administration area. Fonts and images are hosted with the website.</p>`) : `<h2>${lang === 'fr' ? 'Éditeur du site' : 'Website publisher'}</h2><p>${escape(legal.company || 'Thermidor')}<br>Martin Rupp-Dahlem — ${lang === 'fr' ? 'Entrepreneur individuel (EI)' : 'Individual entrepreneur (EI)'}<br>${escape(legal.address || '2 avenue Hippolyte Peslin, 59130 Lambersart, France')}<br>SIREN : ${escape(legal.registration || '803 625 854')}<br>SIRET : 803 625 854 00044<br>${lang === 'fr' ? 'Inscrit au Registre national des entreprises (RNE)' : 'Registered with the French National Business Register (RNE)'}<br>${lang === 'fr' ? 'TVA intracommunautaire' : 'EU VAT number'} : FR95803625854</p><h2>${lang === 'fr' ? 'Responsable de publication' : 'Publication director'}</h2><p>${escape(legal.director || 'Martin Rupp-Dahlem')}</p><h2>${lang === 'fr' ? 'Hébergement' : 'Hosting'}</h2><p>${escape(!legal.host || /^ovh$/i.test(legal.host.trim()) ? 'OVH SAS' : legal.host)}<br>2 rue Kellermann, 59100 Roubaix, France<br>${lang === 'fr' ? 'Téléphone' : 'Phone'} : <a href="tel:+33972101007">+33 9 72 10 10 07</a> (1007 ${lang === 'fr' ? 'depuis la France' : 'from France'})</p><h2>Contact</h2><p><a href="mailto:contact@thermidor-agence-web.fr">contact@thermidor-agence-web.fr</a><br>${lang === 'fr' ? 'Téléphone' : 'Phone'} : <a href="tel:+33616604028">${lang === 'fr' ? '06 16 60 40 28' : '+33 6 16 60 40 28'}</a></p>`}</section>`;
+    body = `<header class="page-header compact">${label('Thermidor')}<h1>${page === 'privacy' ? c.privacy : c.legal}</h1></header><section class="section prose">${page === 'privacy' ? (lang === 'fr' ? `<h2>Vos demandes de contact</h2><p>Le formulaire transmet votre nom, votre email, votre téléphone et votre entreprise si renseignés, le sujet et votre message à Thermidor pour répondre à votre demande. Ces informations ne sont pas utilisées à des fins publicitaires.</p><h2>Conservation et accès</h2><p>Les messages sont transmis à notre messagerie via Mailjet. Une copie est envoyée à l’adresse email renseignée dans le formulaire. Leur durée de conservation dépend du suivi de votre demande. Vous pouvez demander l’accès, la rectification ou la suppression de vos informations à contact@thermidor-agence-web.fr.</p><h2>Cookies et services externes</h2><p>Le site ne charge aucun outil de suivi publicitaire ou de mesure d’audience. Un cookie de session nécessaire est utilisé uniquement dans l’espace d’administration. Les polices et les images sont hébergées avec le site.</p>` : `<h2>Contact enquiries</h2><p>The form sends your name, email, phone and company if supplied, topic and message to Thermidor so we can respond to your enquiry. This information is not used for advertising.</p><h2>Retention and access</h2><p>Messages are sent to our mailbox through Mailjet. A copy is sent to the email address supplied in the form. Retention depends on the follow-up to your enquiry. To request access, correction or deletion of your information, email contact@thermidor-agence-web.fr.</p><h2>Cookies and external services</h2><p>This website loads no advertising or analytics trackers. A necessary session cookie is used only in the administration area. Fonts and images are hosted with the website.</p>`) : `<h2>${lang === 'fr' ? 'Éditeur du site' : 'Website publisher'}</h2><p>${escape(legal.company || 'Thermidor')}<br>Martin Rupp-Dahlem — ${lang === 'fr' ? 'Entrepreneur individuel (EI)' : 'Individual entrepreneur (EI)'}<br>${escape(legal.address || '2 avenue Hippolyte Peslin, 59130 Lambersart, France')}<br>SIREN : ${escape(legal.registration || '803 625 854')}<br>SIRET : 803 625 854 00044<br>${lang === 'fr' ? 'Inscrit au Registre national des entreprises (RNE)' : 'Registered with the French National Business Register (RNE)'}<br>${lang === 'fr' ? 'TVA intracommunautaire' : 'EU VAT number'} : FR95803625854</p><h2>${lang === 'fr' ? 'Responsable de publication' : 'Publication director'}</h2><p>${escape(legal.director || 'Martin Rupp-Dahlem')}</p><h2>${lang === 'fr' ? 'Hébergement' : 'Hosting'}</h2><p>${escape(!legal.host || /^ovh$/i.test(legal.host.trim()) ? 'OVH SAS' : legal.host)}<br>2 rue Kellermann, 59100 Roubaix, France<br>${lang === 'fr' ? 'Téléphone' : 'Phone'} : <a href="tel:+33972101007">+33 9 72 10 10 07</a> (1007 ${lang === 'fr' ? 'depuis la France' : 'from France'})</p><h2>Contact</h2><p><a href="mailto:contact@thermidor-agence-web.fr">contact@thermidor-agence-web.fr</a><br>${lang === 'fr' ? 'Téléphone' : 'Phone'} : <a href="tel:+33616604028">${lang === 'fr' ? '06 16 60 40 28' : '+33 6 16 60 40 28'}</a></p>`}</section>`;
   } else {
     title = `404 — Thermidor`; description = c.notFound;
     body = `<section class="page-header not-found">${label('404')}<h1>${c.notFound}</h1>${btn(p.home, c.home)}</section>`;

@@ -149,14 +149,12 @@ export function createApp(overrides = {}) {
     const failure = lang === 'fr' ? 'Le message n’a pas pu être envoyé. Écrivez-nous à contact@thermidor-agence-web.fr.' : 'Your message could not be sent. Please email contact@thermidor-agence-web.fr.';
     if (!checkFormToken(req.body.token, secret)) return respond(400, lang === 'fr' ? 'Ce formulaire a expiré. Rechargez la page avant de réessayer.' : 'This form has expired. Please reload the page and try again.');
     if (req.body.website) return respond(400, failure);
-    const { name, email, company = '', need = '' } = req.body;
+    const { name, email, phone = '', company = '', need = '' } = req.body;
     const access = need === 'pepeleprospecteur';
-    const message = access
-      ? (lang === 'fr' ? 'Je souhaite accéder à PepeLeProspecteur avec ce compte Google.' : 'I would like to access PepeLeProspecteur with this Google account.')
-      : req.body.message;
+    const message = req.body.message;
     const service = services.find(s => s.slug === need);
+    if (typeof phone !== 'string' || phone.length > 50 || /[\u0000-\u001f\u007f]/.test(phone)) return respond(400, lang === 'fr' ? 'Vérifiez votre numéro de téléphone (50 caractères maximum).' : 'Please check your phone number (50 characters maximum).');
     if (typeof name !== 'string' || !name.trim() || name.length > 120 || /[\r\n]/.test(name) || typeof email !== 'string' || email.length > 254 || !/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(email) || typeof company !== 'string' || company.length > 160 || typeof message !== 'string' || message.trim().length < 20 || message.length > 5000 || typeof need !== 'string' || (need && need !== 'other' && !service && !access)) {
-      if (access) return respond(400, lang === 'fr' ? 'Vérifiez votre nom et votre adresse email.' : 'Please check your name and email address.');
       return respond(400, lang === 'fr' ? 'Vérifiez votre nom, votre email et votre message (20 caractères minimum).' : 'Please check your name, email and message (at least 20 characters).');
     }
     if (!smtpReady) return respond(503, failure);
@@ -164,7 +162,7 @@ export function createApp(overrides = {}) {
       const topic = access
         ? (lang === 'fr' ? 'Demande d’accès à PepeLeProspecteur' : 'PepeLeProspecteur access request')
         : service?.title[lang === 'fr' ? 0 : 1] || (lang === 'fr' ? 'Prise de contact' : 'Enquiry');
-      const enquiry = { from: env.SMTP_FROM, name, email, company, message, topic, lang };
+      const enquiry = { from: env.SMTP_FROM, name, email, phone, company, message, topic, lang };
       const result = await mailer.sendMail(contactEmail({ ...enquiry, audience: 'agency' }));
       const accepted = new Set((result.accepted || []).map(address => String(address).trim().toLowerCase()));
       if (!accepted.has(CONTACT_ADDRESS)) throw new Error('SMTP agency recipient not accepted');

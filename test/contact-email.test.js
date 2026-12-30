@@ -48,10 +48,10 @@ test('English enquiries receive an English acknowledgement without an empty comp
   assert.match(mail.html, /<html lang="en">/);
   assert.match(mail.html, /A copy of your message/);
   assert.match(mail.text, /We will get back to you as soon as possible/);
-  assert.doesNotMatch(mail.text, /Company :|Entreprise :/);
+  assert.doesNotMatch(mail.text, /Company :|Entreprise :|Phone :|Téléphone :/);
 });
 
-test('PepeLeProspecteur access requests use a fixed subject and send no demo state', async () => {
+for (const scenario of ['invalid fields', 'agency and visitor emails']) test(`PepeLeProspecteur access requests: ${scenario}`, async () => {
   const secret = 'test-secret-for-access-requests';
   const store = createStore(':memory:');
   const messages = [];
@@ -68,14 +68,17 @@ test('PepeLeProspecteur access requests use a fixed subject and send no demo sta
   try {
     const request = data => fetch(`http://127.0.0.1:${server.address().port}/api/contact`, {
       method: 'POST', headers: { Origin: origin, Accept: 'application/json' },
-      body: new URLSearchParams({ name: enquiry.name, email: enquiry.email, need: 'pepeleprospecteur', token: formToken(secret), ...data })
+      body: new URLSearchParams({ name: enquiry.name, email: enquiry.email, need: 'pepeleprospecteur', message: enquiry.message, token: formToken(secret), ...data })
     });
-    for (const invalid of [{ email: 'bad' }, { token: '' }, { name: '' }]) {
-      assert.equal((await request(invalid)).status, 400);
+    if (scenario === 'invalid fields') {
+      for (const invalid of [{ email: 'bad' }, { token: '' }, { name: '' }, { message: 'short' }, { phone: '1'.repeat(51) }]) {
+        assert.equal((await request(invalid)).status, 400);
+      }
+      assert.equal(messages.length, 0);
+      return;
     }
-    assert.equal(messages.length, 0);
     for (const lang of ['fr', 'en']) {
-      const response = await request({ lang, message: 'Example private note' });
+      const response = await request({ lang, company: enquiry.company, phone: '+33 1 00 00 00 00', demoNote: 'Example private note' });
       assert.equal(response.status, 200);
       assert.match((await response.json()).message, lang === 'fr' ? /Demande reçue/ : /Request received/);
       const [agency, visitor] = messages.splice(0);
@@ -85,7 +88,11 @@ test('PepeLeProspecteur access requests use a fixed subject and send no demo sta
       for (const email of [agency, visitor]) {
         assert.match(email.subject, lang === 'fr' ? /Demande d’accès à PepeLeProspecteur/ : /PepeLeProspecteur access request/);
         assert.doesNotMatch(email.text, /Example private note/);
-        assert.match(email.text, /Google/);
+        assert.ok(email.text.includes(enquiry.message));
+        assert.ok(email.text.includes(enquiry.company));
+        assert.ok(email.text.includes('+33 1 00 00 00 00'));
+        assert.ok(email.html.includes('Atelier &amp; Co'));
+        assert.ok(email.html.includes('+33 1 00 00 00 00'));
       }
     }
   } finally { await new Promise(resolve => server.close(resolve)); store.close(); }
@@ -93,6 +100,10 @@ test('PepeLeProspecteur access requests use a fixed subject and send no demo sta
 
 for (const scenario of [
   { name: 'both messages accepted', agency: [CONTACT_ADDRESS], visitor: [enquiry.email], status: 200, message: /votre message a bien été envoyé/, calls: 2 },
+  { name: 'optional international phone included in both emails', phone: '+33 (0)6 12 34 56 78', agency: [CONTACT_ADDRESS], visitor: [enquiry.email], status: 200, message: /votre message a bien été envoyé/, calls: 2 },
+  { name: 'blank optional phone omitted', phone: '   ', agency: [CONTACT_ADDRESS], visitor: [enquiry.email], status: 200, message: /votre message a bien été envoyé/, calls: 2 },
+  { name: 'overlong phone rejected before sending', phone: '1'.repeat(51), status: 400, message: /téléphone/, calls: 0 },
+  { name: 'phone control characters rejected before sending', phone: '0612345678\r\nInjected', status: 400, message: /téléphone/, calls: 0 },
   { name: 'visitor rejected after agency accepts', agency: [CONTACT_ADDRESS], visitor: [], status: 200, message: /copie n’a pas pu être envoyée/, calls: 2 },
   { name: 'visitor transport throws after agency accepts', agency: [CONTACT_ADDRESS], failAt: 2, status: 200, message: /copie n’a pas pu être envoyée/, calls: 2 },
   { name: 'agency rejected so no acknowledgement is sent', agency: [], status: 502, message: /n’a pas pu être envoyé/, calls: 1 },
@@ -104,12 +115,16 @@ for (const scenario of [
   const { app } = createApp({ store, env: { NODE_ENV: 'test', BASE_URL: 'http://localhost:3000', SESSION_SECRET: secret, UPLOAD_DIR: 'artifacts/test-uploads' }, mailer: { sendMail: async mail => {
     calls++;
     assert.equal(typeof mail.to === 'string' ? mail.to : mail.to.address, calls === 1 ? CONTACT_ADDRESS : enquiry.email);
+    if (scenario.phone?.trim()) {
+      assert.ok(mail.text.includes(`Téléphone : ${scenario.phone.trim()}`));
+      assert.ok(mail.html.includes(scenario.phone.trim()));
+    } else assert.doesNotMatch(mail.text, /Téléphone :|Phone :/);
     if (calls === scenario.failAt) throw new Error('Simulated SMTP failure');
     return { accepted: calls === 1 ? scenario.agency : scenario.visitor };
   } } });
   const server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
   try {
-    const r = await fetch(`http://127.0.0.1:${server.address().port}/api/contact`, { method: 'POST', headers: { Origin: 'http://localhost:3000', Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ ...enquiry, email: scenario.email || enquiry.email, need: 'developpement-web', token: formToken(secret) }) });
+    const r = await fetch(`http://127.0.0.1:${server.address().port}/api/contact`, { method: 'POST', headers: { Origin: 'http://localhost:3000', Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ ...enquiry, ...(scenario.phone !== undefined ? { phone: scenario.phone } : {}), email: scenario.email || enquiry.email, need: 'developpement-web', token: formToken(secret) }) });
     assert.equal(r.status, scenario.status); assert.match((await r.json()).message, scenario.message); assert.equal(calls, scenario.calls);
   } finally { await new Promise(resolve => server.close(resolve)); store.close(); }
 });
